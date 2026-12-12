@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ShoppingBag, Check, ChevronRight } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { duration, soles, type Product } from "@/lib/catalog";
 import { useCart } from "./cart-provider";
@@ -38,7 +38,9 @@ export function ProductConfigurator({ product }: { product: Product }) {
     </fieldset>
     <div className="config-price" aria-live="polite" aria-atomic="true">
       <span>{plan.name} · {duration(plan.months)}</span>
-      <motion.strong key={plan.id} initial={reduced ? false : { opacity: 0.55, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }}>{soles(plan.price)}</motion.strong>
+      <AnimatePresence initial={false}>
+        <motion.strong key={plan.id} initial={reduced ? false : { opacity: 0.55, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }}>{soles(plan.price)}</motion.strong>
+      </AnimatePresence>
     </div>
     {product.available ? <div className="config-actions">
       <button className="button button-blue" onClick={() => add(product.slug, plan.id, product.name)}><ShoppingBag size={18} /> Añadir al carrito</button>

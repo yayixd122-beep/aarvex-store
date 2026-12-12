@@ -4,6 +4,7 @@ import { ArrowRight, ChevronRight, CircleHelp, ListChecks, MessageCircle } from 
 import { Carousel } from "@/components/carousel";
 import { ChapterSpider, MarginSpiders } from "@/components/margin-spiders";
 import spiderStyles from "@/components/margin-spiders.module.css";
+import { RevealSection } from "@/components/reveal";
 import { CategoryLinks, FaqList, ProductCard } from "@/components/storefront";
 import { featuredSlugs, findProduct } from "@/lib/catalog";
 
@@ -30,17 +31,17 @@ export default function Home() {
     </section>
     <section id="categorias" className={`category-chapter ${spiderStyles.chapterSection}`}>
       <ChapterSpider side="right" motion="drop" desktopOnly />
-      <div className="shell" data-reveal>
+      <RevealSection className="shell">
         <div className="section-heading">
           <h2>Explora por categoría.</h2>
           <p>Todo lo que ves, escuchas y creas.</p>
         </div>
         <CategoryLinks />
-      </div>
+      </RevealSection>
     </section>
     <section className={`featured-chapter ${spiderStyles.chapterSection}`}>
       <ChapterSpider side="left" motion="walk" />
-      <div className="shell" data-reveal>
+      <RevealSection className="shell">
         <div className="section-heading section-heading-row">
           <div><h2>Servicios destacados.</h2><p>Conoce los planes y elige a tu ritmo.</p></div>
           <Link className="text-link" href="/tienda">Ver toda la tienda <ChevronRight size={17} /></Link>
@@ -51,35 +52,35 @@ export default function Home() {
             return product?.available ? <ProductCard product={product} key={slug} /> : null;
           })}
         </Carousel>
-      </div>
+      </RevealSection>
     </section>
     <section className={`benefits-chapter ${spiderStyles.chapterSection}`}>
       <ChapterSpider side="right" motion="walk" desktopOnly />
-      <div className="shell" data-reveal>
+      <RevealSection className="shell">
         <div className="section-heading"><h2>Compra a tu ritmo.</h2></div>
         <div className="benefits-grid">
           {benefits.map(({ icon: Icon, title, text }) => <article key={title}>
             <Icon size={26} strokeWidth={1.6} aria-hidden="true" /><h3>{title}</h3><p>{text}</p>
           </article>)}
         </div>
-      </div>
+      </RevealSection>
     </section>
     <section className={`faq-chapter ${spiderStyles.chapterSection}`}>
       <ChapterSpider side="left" motion="walk" desktopOnly />
-      <div className="shell faq-layout" data-reveal>
+      <RevealSection className="shell faq-layout">
         <div className="section-heading">
           <h2>Preguntas frecuentes.</h2>
           <Link className="text-link" href="/preguntas-frecuentes">Ver todas las preguntas <ChevronRight size={17} /></Link>
         </div>
         <FaqList compact />
-      </div>
+      </RevealSection>
     </section>
     <section className={`closing-chapter ${spiderStyles.chapterSection}`}>
       <ChapterSpider side="right" motion="drop" />
-      <div className="shell" data-reveal>
+      <RevealSection className="shell">
         <h2>Encuentra tu próximo plan.</h2>
         <Link className="button button-blue" href="/tienda">Ir a la tienda <ArrowRight size={17} /></Link>
-      </div>
+      </RevealSection>
     </section>
   </>;
 }

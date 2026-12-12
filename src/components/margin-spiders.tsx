@@ -15,6 +15,8 @@ type Appearance = {
   motion: "walk" | "drop";
 };
 
+const visibilityOptions = { rootMargin: "-64px 0px -12% 0px", threshold: 0.15 };
+
 export function MarginSpiders() {
   const [appearance, setAppearance] = useState<Appearance | null>(null);
   const margin = useRef<HTMLDivElement>(null);
@@ -50,22 +52,13 @@ export function MarginSpiders() {
       }
     }
 
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.target === hero) {
-          if (heroVisible !== entry.isIntersecting) {
-            heroVisible = entry.isIntersecting;
-            schedule();
-          }
-        } else {
-          entry.target.toggleAttribute("data-spider-in-view", entry.isIntersecting);
-        }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (heroVisible !== entry.isIntersecting) {
+        heroVisible = entry.isIntersecting;
+        schedule();
       }
-    }, { rootMargin: "-64px 0px -12% 0px", threshold: 0.15 });
-    if (hero) {
-      observer.observe(hero);
-      hero.closest("main")?.querySelectorAll("[data-chapter-spider]").forEach((element) => observer.observe(element));
-    }
+    }, visibilityOptions);
+    if (hero) observer.observe(hero);
 
     schedule();
     layer?.addEventListener("animationend", finishAppearance);
@@ -129,8 +122,19 @@ export function MarginSpiders() {
 }
 
 export function ChapterSpider({ side, motion, desktopOnly = false }: Appearance & { desktopOnly?: boolean }) {
+  const margin = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    if (!margin.current) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), visibilityOptions);
+    observer.observe(margin.current);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div data-chapter-spider={motion} className={`${styles.margin} ${styles.chapter} ${styles[side]}${desktopOnly ? ` ${styles.desktopOnly}` : ""}`} aria-hidden="true">
+    <div ref={margin} data-chapter-spider={motion} data-spider-in-view={inView ? "" : undefined}
+      className={`${styles.margin} ${styles.chapter} ${styles[side]}${desktopOnly ? ` ${styles.desktopOnly}` : ""}`} aria-hidden="true">
       <div className={`${styles.spider} ${styles[motion]}`}>
         {motion === "drop" && <span className={styles.thread} />}
         <SpiderDrawing />
