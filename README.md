@@ -12,7 +12,7 @@ npm run build
 npm start
 ```
 
-El origen predeterminado para las etiquetas canónicas, Open Graph y el sitemap es `https://store.proyectoss.site`. `NEXT_PUBLIC_SITE_URL` permite configurarlo en el entorno de compilación. Las vistas previas de Vercel solicitan a los robots que omitan la indexación.
+El dominio oficial de AARACH es `https://aarach.store`. La URL se configura en `src/lib/seo.ts` y se usa para `metadataBase`, las etiquetas canónicas, Open Graph, los datos estructurados y las URL de `sitemap.xml` y `robots.txt`. `NEXT_PUBLIC_SITE_URL` ya no interviene en la configuración SEO. Las vistas previas de Vercel solicitan a los robots que omitan la indexación.
 
 El catálogo se gestiona en `src/lib/catalog.ts` y el WhatsApp comercial en `src/lib/commercial.ts`. Los precios se registran en céntimos de sol. Cada servicio usa su propia ruta y una ilustración WebP en `public/media`. Para añadir una variante con la misma duración que otra, usa identificadores de plan distintos.
 

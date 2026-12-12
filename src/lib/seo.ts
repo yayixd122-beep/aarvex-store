@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import { officialStoreUrl } from "./commercial";
 
-const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
-export const siteUrl = new URL(rawSiteUrl || officialStoreUrl).origin;
+export const siteUrl = "https://aarach.store";
 export const canIndex = process.env.VERCEL_ENV !== "preview";
 export const heroImage = "/media/hero-red.webp";
 export const storeDescription = "Suscripciones y servicios digitales en Perú. Explora el catálogo de AARACH, elige tu plan y prepara tu pedido por WhatsApp.";
