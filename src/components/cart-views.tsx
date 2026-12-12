@@ -18,7 +18,7 @@ function EmptyOrder({ direct = false }: { direct?: boolean }) {
     <ShoppingBag size={34} strokeWidth={1.5} />
     <h2>{direct ? "Plan no disponible" : "Tu carrito está vacío"}</h2>
     <p>{direct ? "Vuelve al catálogo para elegir otro plan." : "Explora la tienda y añade los servicios que te interesen."}</p>
-    <Link className="button button-blue" href="/tienda">Explorar la tienda <ArrowRight size={16} /></Link>
+    <Link className="button button-primary" href="/tienda">Explorar la tienda <ArrowRight size={16} /></Link>
   </div>;
 }
 
@@ -62,7 +62,7 @@ export function CartView() {
       <h2>Resumen</h2>
       <div className="total-row"><span>Subtotal</span><span>{soles(cartTotal(lines))}</span></div>
       <div className="total-row total-final"><span>Total</span><strong>{soles(cartTotal(lines))}</strong></div>
-      <Link className="button button-blue" href="/finalizar-pedido">Finalizar pedido <ArrowRight size={17} /></Link>
+      <Link className="button button-primary" href="/finalizar-pedido">Finalizar pedido <ArrowRight size={17} /></Link>
       <Link className="continue-link" href="/tienda">Continuar explorando</Link>
     </aside>
   </div>;
@@ -87,7 +87,7 @@ export function CheckoutView() {
         <h2>Tu pedido</h2>
         <div className="total-row total-final"><span>Total</span><strong>{soles(cartTotal(items))}</strong></div>
         <p>Revisa los datos y abre WhatsApp para enviar el pedido a AARACH.</p>
-        <a className="button button-blue" href={whatsappLink(message)} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} /> Abrir WhatsApp</a>
+        <a className="button button-primary" href={whatsappLink(message)} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} /> Abrir WhatsApp</a>
         <button type="button" className="continue-link" aria-expanded={preview} aria-controls="pedido-mensaje" onClick={() => setPreview(!preview)}>{preview ? "Ocultar mensaje" : "Ver mensaje del pedido"}</button>
         <Link className="continue-link" href={direct ? `/tienda/${slug}` : "/carrito"}>{direct ? "Volver al servicio" : "Volver al carrito"}</Link>
       </aside>

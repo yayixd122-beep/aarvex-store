@@ -75,7 +75,7 @@ export function Navigation() {
                 <label className="sr-only" htmlFor="buscar-global">Buscar servicios</label>
                 <Search size={19} aria-hidden="true" />
                 <input id="buscar-global" autoFocus name="q" type="search" placeholder="Buscar un servicio" required />
-                <button className="button button-blue" type="submit">Buscar</button>
+                <button className="button button-primary" type="submit">Buscar</button>
               </form>
             )}
           </motion.div>

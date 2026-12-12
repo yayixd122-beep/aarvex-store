@@ -12,7 +12,7 @@ export default function SupportPage() {
     <div className="contact-card">
       <MessageCircle size={32} strokeWidth={1.5} aria-hidden="true" />
       <h2>WhatsApp</h2><p>{number}</p>
-      <a className="button button-blue" target="_blank" rel="noopener noreferrer" href={whatsappLink("Hola, AARACH. Tengo una consulta.")}>Escríbenos <ArrowUpRight size={17} /></a>
+      <a className="button button-primary" target="_blank" rel="noopener noreferrer" href={whatsappLink("Hola, AARACH. Tengo una consulta.")}>Escríbenos <ArrowUpRight size={17} /></a>
     </div>
     <div className="support-callout"><h2>Consultas sobre planes y pedidos</h2><Link className="text-link" href="/preguntas-frecuentes">Ver preguntas frecuentes <ArrowUpRight size={16} /></Link></div>
   </div></div>;

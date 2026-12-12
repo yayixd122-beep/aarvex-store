@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 
 const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 export const siteUrl = rawSiteUrl ? new URL(rawSiteUrl).origin : undefined;
+export const heroImage = "/media/hero-red.webp";
 export const storeDescription = "Suscripciones y servicios digitales en Perú. Explora el catálogo de AARACH, elige tu plan y prepara tu pedido por WhatsApp.";
 
-export function pageMetadata(title: string, description: string, path: string, image = "/media/hero.webp"): Metadata {
+export function pageMetadata(title: string, description: string, path: string, image = heroImage): Metadata {
   const url = siteUrl ? new URL(path, siteUrl).href : undefined;
   return {
     title,

@@ -7,6 +7,7 @@ import spiderStyles from "@/components/margin-spiders.module.css";
 import { RevealSection } from "@/components/reveal";
 import { CategoryLinks, FaqList, ProductCard } from "@/components/storefront";
 import { featuredSlugs, findProduct } from "@/lib/catalog";
+import { heroImage } from "@/lib/seo";
 
 const benefits = [
   { icon: ListChecks, title: "Planes y precios claros", text: "Consulta la duración y el importe en soles antes de elegir." },
@@ -18,13 +19,13 @@ export default function Home() {
   return <>
     <section className="hero" aria-labelledby="hero-title">
       <MarginSpiders />
-      <Image className="hero-art" src="/media/hero.webp" alt="" width={1600} height={899} sizes="100vw" preload />
+      <Image className="hero-art" src={heroImage} alt="" width={1600} height={900} sizes="100vw" preload />
       <div className="hero-copy shell">
         <p className="hero-label">AARACH</p>
         <h1 id="hero-title">Tu mundo digital.<br /><span>Sin límites.</span></h1>
         <p className="hero-description">Entretenimiento, creatividad y productividad.<br className="desktop-break" /> Tus servicios digitales en un solo lugar.</p>
         <div className="hero-actions">
-          <Link className="button button-blue" href="/tienda">Explorar la tienda <ArrowRight size={17} /></Link>
+          <Link className="button button-primary" href="/tienda">Explorar la tienda <ArrowRight size={17} /></Link>
           <Link className="hero-link" href="#categorias">Ver categorías <ChevronRight size={16} /></Link>
         </div>
       </div>
@@ -79,7 +80,7 @@ export default function Home() {
       <ChapterSpider side="right" motion="drop" />
       <RevealSection className="shell">
         <h2>Encuentra tu próximo plan.</h2>
-        <Link className="button button-blue" href="/tienda">Ir a la tienda <ArrowRight size={17} /></Link>
+        <Link className="button button-primary" href="/tienda">Ir a la tienda <ArrowRight size={17} /></Link>
       </RevealSection>
     </section>
   </>;

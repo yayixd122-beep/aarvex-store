@@ -49,7 +49,7 @@ function CatalogResults({ initialCategory, initialQuery }: { initialCategory: Ca
     <p className="result-count" aria-live="polite">{results.length} {results.length === 1 ? "servicio" : "servicios"}</p>
     {results.length > 0 ? <div className="product-grid">{results.map((product) => <ProductCard key={product.id} product={product} />)}</div>
       : <div className="empty-state"><SearchX size={32} aria-hidden="true" /><h2>Sin resultados</h2><p>Prueba otra búsqueda o cambia de categoría.</p>
-        <button className="button button-dark" onClick={() => { setQuery(""); setCategory("todos"); }}>Restablecer filtros</button>
+        <button className="button button-outline" onClick={() => { setQuery(""); setCategory("todos"); }}>Restablecer filtros</button>
       </div>}
   </>;
 }

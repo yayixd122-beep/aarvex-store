@@ -43,7 +43,7 @@ export function ProductConfigurator({ product }: { product: Product }) {
       </AnimatePresence>
     </div>
     {product.available ? <div className="config-actions">
-      <button className="button button-blue" onClick={() => add(product.slug, plan.id, product.name)}><ShoppingBag size={18} /> Añadir al carrito</button>
+      <button className="button button-primary" onClick={() => add(product.slug, plan.id, product.name)}><ShoppingBag size={18} /> Añadir al carrito</button>
       <Link className="button button-outline" href={directUrl}>Comprar directamente <ChevronRight size={17} /></Link>
     </div> : <p className="muted">Actualmente no disponible.</p>}
   </div>;
