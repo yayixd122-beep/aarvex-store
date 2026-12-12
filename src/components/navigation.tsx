@@ -18,7 +18,7 @@ const links = [
 
 export function Navigation() {
   const pathname = usePathname();
-  const { count } = useCart();
+  const { count, additionVersion } = useCart();
   const [panel, setPanel] = useState<"menu" | "search" | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const searchButton = useRef<HTMLButtonElement>(null);
@@ -53,7 +53,8 @@ export function Navigation() {
             {panel === "search" ? <X size={19} /> : <Search size={19} />}
           </button>
           <Link className="icon-button bag-link" href="/carrito" aria-label={`Carrito, ${count} unidades`} onClick={() => setPanel(null)}>
-            <ShoppingBag size={19} /><span aria-hidden="true" className="cart-count">{count}</span>
+            <ShoppingBag size={19} />
+            <span key={additionVersion} aria-hidden="true" className={additionVersion ? "cart-count cart-count-pulse" : "cart-count"}>{count}</span>
           </Link>
           <button ref={menuButton} className="icon-button mobile-toggle" aria-label={panel === "menu" ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={panel === "menu"} onClick={() => setPanel(panel === "menu" ? null : "menu")}>

@@ -52,6 +52,8 @@
   animation: drop var(--spider-duration) ease-in-out both;
 }
 
+.curious { animation-name: curious-drop; }
+
 .thread {
   position: absolute;
   bottom: calc(100% - 2px);
@@ -70,6 +72,14 @@
 .alternate { animation-delay: -.82s; }
 .drop .legs { animation-duration: 1.35s; }
 .drop .alternate { animation-delay: -1.35s; }
+
+.curious .legs { animation: none; }
+.curious .frontLeft, .curious .frontRight {
+  transform-box: fill-box;
+  animation: feel-around var(--spider-duration) ease-in-out both;
+}
+.curious .frontLeft { transform-origin: right bottom; --reach: 27deg; }
+.curious .frontRight { transform-origin: left bottom; --reach: -27deg; }
 
 .chapter .walk { top: 96px; }
 .chapter:not([data-spider-in-view]) .spider,
@@ -97,6 +107,20 @@
   67% { transform: translateY(calc(var(--drop-distance) - 6px)); }
   88% { transform: translateY(calc(var(--drop-distance) - 2px)); opacity: .86; }
   100% { transform: translateY(calc(var(--drop-distance) - 30px)); opacity: 0; }
+}
+
+@keyframes curious-drop {
+  0% { transform: translateY(-19px); opacity: 0; }
+  8% { opacity: .86; }
+  16%, 32% { transform: translateY(calc(var(--drop-distance) * .54)); }
+  60% { transform: translateY(var(--drop-distance)); }
+  88% { transform: translateY(calc(var(--drop-distance) - 2px)); opacity: .86; }
+  100% { transform: translateY(calc(var(--drop-distance) - 30px)); opacity: 0; }
+}
+
+@keyframes feel-around {
+  0%, 18%, 24%, 31%, 100% { transform: rotate(0); }
+  21%, 27% { transform: rotate(var(--reach)); }
 }
 
 @media (max-width: 640px) {

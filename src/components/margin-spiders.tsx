@@ -4,10 +4,10 @@ import { useEffect, useRef, useState, type Ref } from "react";
 import styles from "./margin-spiders.module.css";
 
 const routes = [
-  { side: "left", motion: "walk" },
   { side: "right", motion: "drop" },
-  { side: "right", motion: "walk" },
+  { side: "left", motion: "walk" },
   { side: "left", motion: "drop" },
+  { side: "right", motion: "walk" },
 ] as const;
 
 type Appearance = {
@@ -109,11 +109,13 @@ export function MarginSpiders() {
   }, [appearance]);
 
   const side = appearance?.side ?? "right";
+  const curious = appearance?.motion === "drop" && side === "right";
 
   return (
     <div ref={margin} data-margin-spider={appearance?.motion ?? "resting"}
       className={`${styles.margin} ${styles[side]}${appearance ? "" : ` ${styles.resting}`}`} aria-hidden="true">
-      <div key={appearance?.motion ?? "resting"} className={`${styles.spider}${appearance ? ` ${styles[appearance.motion]}` : ""}`}>
+      <div key={appearance?.motion ?? "resting"} data-spider-curious={curious ? "" : undefined}
+        className={`${styles.spider}${appearance ? ` ${styles[appearance.motion]}` : ""}${curious ? ` ${styles.curious}` : ""}`}>
         {appearance?.motion === "drop" && <span className={styles.thread} />}
         <SpiderDrawing drawing={drawing} />
       </div>
@@ -147,8 +149,10 @@ function SpiderDrawing({ drawing }: { drawing?: Ref<SVGSVGElement> }) {
   return (
     <svg ref={drawing} viewBox="0 0 24 24" focusable="false" className={styles.drawing}>
       <g fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-        <path className={styles.legs} d="M10 9 6 6 4 3 M9 13 4 13 2 15 M14 11 19 9 22 9 M14 15 18 18 20 22" />
-        <path className={`${styles.legs} ${styles.alternate}`} d="M14 9 18 6 20 3 M15 13 20 13 22 15 M10 11 5 9 2 9 M10 15 6 18 4 22" />
+        <path className={`${styles.legs} ${styles.frontLeft}`} d="M10 9 6 6 4 3" />
+        <path className={`${styles.legs} ${styles.alternate} ${styles.frontRight}`} d="M14 9 18 6 20 3" />
+        <path className={styles.legs} d="M9 13 4 13 2 15 M14 11 19 9 22 9 M14 15 18 18 20 22" />
+        <path className={`${styles.legs} ${styles.alternate}`} d="M15 13 20 13 22 15 M10 11 5 9 2 9 M10 15 6 18 4 22" />
       </g>
       <circle cx="12" cy="8.5" r="2.1" fill="currentColor" />
       <ellipse cx="12" cy="13.7" rx="3.35" ry="4.4" fill="currentColor" />

@@ -63,7 +63,8 @@ function save(items: CartItem[]) {
 }
 
 const CartContext = createContext<{
-  add: (slug: string, planId: string, name?: string) => void;
+  add: (slug: string, planId: string, name?: string) => boolean;
+  additionVersion: number;
   update: (slug: string, planId: string, quantity: number) => void;
 } | null>(null);
 
@@ -77,6 +78,7 @@ export function useCart() {
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [notice, setNotice] = useState<{ text: string } | null>(null);
+  const [additionVersion, setAdditionVersion] = useState(0);
   const reduced = useReducedMotion();
 
   useEffect(() => {
@@ -97,12 +99,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   function add(slug: string, planId: string, name?: string) {
     const quantity = read().items.find((item) => item.slug === slug && item.planId === planId)?.quantity ?? 0;
+    if (quantity >= maxQuantity) {
+      if (name) setNotice({ text: `Límite de unidades: ${name}` });
+      return false;
+    }
+
     update(slug, planId, quantity + 1);
-    if (name) setNotice({ text: quantity >= maxQuantity ? `Límite de unidades: ${name}` : `Añadido: ${name}` });
+    setAdditionVersion((version) => version + 1);
+    if (name) setNotice({ text: `Añadido: ${name}` });
+    return true;
   }
 
   return (
-    <CartContext.Provider value={{ add, update }}>
+    <CartContext.Provider value={{ add, update, additionVersion }}>
       {children}
       <div className="toast-position" role="status" aria-live="polite">
         <AnimatePresence>

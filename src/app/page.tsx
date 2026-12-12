@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronRight, CircleHelp, ListChecks, MessageCircle } from "lucide-react";
 import { Carousel } from "@/components/carousel";
+import { HeroArtwork } from "@/components/hero-artwork";
 import { ChapterSpider, MarginSpiders } from "@/components/margin-spiders";
 import spiderStyles from "@/components/margin-spiders.module.css";
 import { RevealSection } from "@/components/reveal";
@@ -19,7 +19,7 @@ export default function Home() {
   return <>
     <section className="hero" aria-labelledby="hero-title">
       <MarginSpiders />
-      <Image className="hero-art" src={heroImage} alt="" width={1600} height={900} sizes="100vw" preload />
+      <HeroArtwork src={heroImage} />
       <div className="hero-copy shell">
         <p className="hero-label">AARACH</p>
         <h1 id="hero-title">Tu mundo digital.<br /><span>Sin límites.</span></h1>
