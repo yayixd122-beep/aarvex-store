@@ -11,7 +11,6 @@ import { Brand } from "./brand";
 const links = [
   ["Inicio", "/"],
   ["Tienda", "/tienda"],
-  ["Categorías", "/#categorias"],
   ["Preguntas frecuentes", "/preguntas-frecuentes"],
   ["Soporte", "/soporte"],
 ];

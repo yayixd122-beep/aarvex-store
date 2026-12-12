@@ -10,12 +10,14 @@ export default function StorePage() {
   return <div className="light-page">
     <div className="shell page-space">
       <div className="page-heading"><h1>Tienda.</h1><p>Encuentra el servicio y el plan que van contigo.</p></div>
-      <Suspense fallback={
-        <>
-          <p className="result-count" role="status">Cargando los filtros…</p>
-          <div className="product-grid">{products.filter((product) => product.available).map((product) => <ProductCard key={product.id} product={product} />)}</div>
-        </>
-      }><CatalogBrowser /></Suspense>
+      <div id="filtros">
+        <Suspense fallback={
+          <>
+            <p className="result-count" role="status">Cargando los filtros…</p>
+            <div className="product-grid">{products.filter((product) => product.available).map((product) => <ProductCard key={product.id} product={product} />)}</div>
+          </>
+        }><CatalogBrowser /></Suspense>
+      </div>
     </div>
   </div>;
 }

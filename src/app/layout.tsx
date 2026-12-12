@@ -27,8 +27,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <div className="footer-top">
                 <div><Brand /><p>Suscripciones y servicios digitales.</p></div>
                 <div className="footer-links">
+                  <Link href="/tienda#filtros">Categorías</Link>
                   <Link href="/tienda">Tienda</Link>
-                  <Link href="/#categorias">Categorías</Link>
                   <Link href="/preguntas-frecuentes">Preguntas frecuentes</Link>
                   <Link href="/soporte">Soporte</Link>
                   <a href={whatsappLink("Hola, AARACH. Tengo una consulta.")} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowUpRight size={14} /></a>
