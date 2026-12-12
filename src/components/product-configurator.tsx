@@ -5,6 +5,7 @@ import { ShoppingBag, Check, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { duration, soles, type Product } from "@/lib/catalog";
+import { directCheckoutHref } from "@/lib/commercial";
 import { useCart } from "./cart-provider";
 import { CompareButton } from "./comparison";
 import { FavoriteButton } from "./favorites";
@@ -17,7 +18,6 @@ export function ProductConfigurator({ product }: { product: Product }) {
   const plan = product.plans.find((option) => option.id === planId) ?? product.plans[0];
   const variants = [...new Set(product.plans.map((option) => option.name))];
   const durations = product.plans.filter((option) => option.name === plan.name);
-  const directUrl = `/finalizar-pedido?${new URLSearchParams({ servicio: product.slug, plan: plan.id })}`;
   const confirmed = confirmation?.slug === product.slug && confirmation.planId === plan.id;
 
   useEffect(() => {
@@ -37,15 +37,15 @@ export function ProductConfigurator({ product }: { product: Product }) {
         <span>{name}</span>
       </label>)}
     </fieldset>}
-    <fieldset className="plan-options">
-      <legend>{durations.length > 1 ? "Elige la duración" : "Duración del plan"}</legend>
+    {durations.length > 1 && <fieldset className="plan-options">
+      <legend>Elige la duración</legend>
       {durations.map((option) => (
         <label key={option.id} className="plan-option">
           <input type="radio" name="duracion" checked={option.id === planId} onChange={() => setPlanId(option.id)} />
           <span>{duration(option.months)}</span><small>{soles(option.price)}</small><Check size={16} className="plan-check" aria-hidden="true" />
         </label>
       ))}
-    </fieldset>
+    </fieldset>}
     <div className="config-price" aria-live="polite" aria-atomic="true">
       <span>{plan.name} · {duration(plan.months)}</span>
       <AnimatePresence initial={false}>
@@ -61,7 +61,7 @@ export function ProductConfigurator({ product }: { product: Product }) {
           : <ShoppingBag size={18} aria-hidden="true" />}
         Añadir al carrito
       </button>
-      <Link className="button button-outline" href={directUrl}>Comprar directamente <ChevronRight size={17} /></Link>
+      <Link className="button button-outline" href={directCheckoutHref(product.slug, plan.id)}>Comprar directamente <ChevronRight size={17} /></Link>
       <FavoriteButton product={product} />
     </div> : <p className="muted">Actualmente no disponible.</p>}
     {product.available && <CompareButton key={plan.id} choice={{ slug: product.slug, planId: plan.id }} />}

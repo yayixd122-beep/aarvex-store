@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ChevronRight, Film, Headphones, PenTool, Sparkles, Tv } from "lucide-react";
 import { categories, duration, initialPrice, soles, type Category, type Product } from "@/lib/catalog";
+import { CardAddToCart } from "./card-add-to-cart";
 import { FavoriteButton } from "./favorites";
 
 const categoryIcons = { entretenimiento: Film, musica: Headphones, diseno: PenTool, productividad: Sparkles, television: Tv };
@@ -22,21 +23,28 @@ export function CategoryLinks() {
 
 export function ProductCard({ product }: { product: Product }) {
   const firstPlan = product.plans[0];
+  const detailHref = `/tienda/${product.slug}`;
+  const hasOptions = product.plans.length > 1;
+  const action = hasOptions ? "Ver planes" : "Ver servicio";
   return (
     <article className="product-card">
       <div className="card-copy">
         <FavoriteButton product={product} />
         <p className="card-category">{categories[product.category]}</p>
-        <h3>{product.name}</h3>
+        <h3><Link href={detailHref}>{product.name}</Link></h3>
       </div>
       <div className="card-art">
         <Image src={product.image} alt="" width={308} height={308} sizes="(max-width: 640px) 160px, 240px" />
       </div>
       <div className="card-bottom">
-        <p>{product.plans.length > 1 ? "Desde " : ""}{soles(initialPrice(product))}
-          <small>{product.plans.length > 1 ? `${product.plans.length} duraciones` : duration(firstPlan.months)}</small>
+        <p>{hasOptions ? "Desde " : ""}{soles(initialPrice(product))}
+          <small>{hasOptions ? `${product.plans.length} opciones` : duration(firstPlan.months)}</small>
         </p>
-        <Link className="button card-button" aria-label={`Ver planes de ${product.name}`} href={`/tienda/${product.slug}`}>Ver planes <ChevronRight size={14} /></Link>
+        {product.available && !hasOptions
+          ? <CardAddToCart slug={product.slug} planId={firstPlan.id} name={product.name} />
+          : <Link className="button card-button" aria-label={`${action} · ${product.name}`} href={detailHref}>
+            {action} <ChevronRight size={14} />
+          </Link>}
       </div>
     </article>
   );

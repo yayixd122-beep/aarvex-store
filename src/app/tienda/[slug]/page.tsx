@@ -25,7 +25,7 @@ export default async function ProductPage({ params }: PageProps<"/tienda/[slug]"
   const alternatives = products.filter((item) => item.available && item.category !== product.category && item.id !== product.id);
   const recommended = [...related, ...alternatives].slice(0, 5);
 
-  return <>
+  return <div className="product-surface">
     <div className="shell page-space product-page">
       <nav className="breadcrumb" aria-label="Ruta de navegación"><Link href="/tienda"><ChevronLeft size={16} /> Tienda</Link>
         <ChevronRight size={14} aria-hidden="true" /><Link href={`/tienda?categoria=${product.category}`}>{categories[product.category]}</Link>
@@ -47,6 +47,6 @@ export default async function ProductPage({ params }: PageProps<"/tienda/[slug]"
         <Carousel label="Servicios relacionados">{recommended.map((item) => <ProductCard key={item.id} product={item} />)}</Carousel>
       </div>
     </section>}
-  </>;
+  </div>;
 }
 

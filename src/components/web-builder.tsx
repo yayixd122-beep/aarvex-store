@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Check, ChevronDown, Plus } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { duration, findProduct, products, soles, type Product } from "@/lib/catalog";
 import { localState } from "@/lib/local-state";
 import { activePresets, priceWeb, readChoices, resolvePlan } from "@/lib/web-pricing";
@@ -23,15 +23,18 @@ const remaining = products.filter((product) => product.available && !featured.in
 const draft = localState<PlanChoice[]>("aarach-web-v1", [], readChoices);
 
 type WebPrice = ReturnType<typeof priceWeb>;
+type Unlock = { percent: number; sequence: number };
 
-function DiscountProgress({ price }: { price: WebPrice }) {
+function DiscountProgress({ price, unlock }: { price: WebPrice; unlock: Unlock | null }) {
   const next = webTiers.find((tier) => tier.services > price.eligibleCount);
   const missing = next ? next.services - price.eligibleCount : 0;
   return <section className={styles.progress} aria-label="Progreso de descuento">
     <ol className={styles.tiers}>
       {webTiers.map(({ services, percent }) => <li key={services} data-reached={price.eligibleCount >= services}
         aria-current={price.percent === percent ? "step" : undefined}>
-        <strong>{percent}%</strong><span>{services === webTiers.at(-1)?.services ? `${services}+` : services} servicios</span>
+        <strong key={unlock?.percent === percent && price.percent === percent ? unlock.sequence : 0}
+          className={unlock?.percent === percent && price.percent === percent ? styles.tierUnlock : undefined}>{percent}%</strong>
+        <span>{services === webTiers.at(-1)?.services ? `${services}+` : services} servicios</span>
       </li>)}
     </ol>
     <p aria-live="polite" aria-atomic="true">
@@ -45,7 +48,7 @@ function DiscountProgress({ price }: { price: WebPrice }) {
 function WebSummary({ price }: { price: WebPrice }) {
   return <div className={styles.summary} aria-live="polite" aria-atomic="true">
     <div><span>Servicios conectados</span><strong>{price.lines.length}</strong></div>
-    {price.lines.length > 0 && <ul>
+    {price.lines.length > 0 && <ul data-lenis-prevent tabIndex={price.lines.length > 2 ? 0 : undefined} aria-label="Servicios elegidos">
       {price.lines.map(({ product, plan, eligible }) => <li key={product.slug}>
         <span>{product.name}<small>{plan.name} · {duration(plan.months)}{!eligible && " · Sin descuento"}</small></span><span>{soles(plan.price)}</span>
       </li>)}
@@ -97,14 +100,38 @@ function Builder({ initial, seeded, editing }: { initial: readonly PlanChoice[];
   const [choices, setChoices] = useState(() => priceWeb(initial).lines.map(({ slug, planId }) => ({ slug, planId })));
   const [preferred, setPreferred] = useState<Record<string, string>>({});
   const [expanded, setExpanded] = useState(() => choices.some(({ slug }) => !featured.includes(slug)));
-  const [pulse, setPulse] = useState(0);
+  const [unlock, setUnlock] = useState<Unlock | null>(null);
   const [error, setError] = useState("");
+  const [showMobileBar, setShowMobileBar] = useState(false);
+  const catalog = useRef<HTMLElement>(null);
+  const purchase = useRef<HTMLButtonElement>(null);
   const price = priceWeb(choices);
   const selected = new Set(choices.map(({ slug }) => slug));
   const shownOthers = expanded ? remaining : remaining.filter((item) => selected.has(item.slug));
 
+  useEffect(() => {
+    const catalogElement = catalog.current;
+    const purchaseButton = purchase.current;
+    if (!catalogElement || !purchaseButton) return;
+    let catalogVisible = false;
+    let purchaseVisible = false;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === catalogElement) catalogVisible = entry.isIntersecting;
+        if (entry.target === purchaseButton) purchaseVisible = entry.isIntersecting;
+      }
+      setShowMobileBar(catalogVisible && !purchaseVisible);
+    }, { rootMargin: "-64px 0px 0px" });
+    observer.observe(catalogElement);
+    observer.observe(purchaseButton);
+    return () => observer.disconnect();
+  }, []);
+
   function commit(next: PlanChoice[]) {
-    if (!document.hidden && priceWeb(next).percent > price.percent) setPulse((count) => count + 1);
+    const percent = priceWeb(next).percent;
+    if (!document.hidden && percent > price.percent) {
+      setUnlock((previous) => ({ percent, sequence: (previous?.sequence ?? 0) + 1 }));
+    }
     setChoices(next);
     if (!editing) {
       draft.save(next);
@@ -125,12 +152,28 @@ function Builder({ initial, seeded, editing }: { initial: readonly PlanChoice[];
       }} />;
   }
 
+  function submit(event: MouseEvent<HTMLButtonElement>) {
+    if (saveGroup(choices, { id: editing?.id, name: editing?.name, source: event.currentTarget })) {
+      if (editing) router.push("/carrito");
+    } else setError("Esta red ya no está en el carrito.");
+  }
+
   return <div className={styles.builder}>
-    <div className={styles.visual}>
-      <ServiceWeb primary={primary} other={shownOthers} selected={selected} pulse={pulse} toggle={toggle} />
-      <DiscountProgress price={price} />
+    <div className={styles.rail}>
+      <div className={styles.visual}>
+        <ServiceWeb primary={primary} other={shownOthers} selected={selected} pulse={unlock?.sequence ?? 0} toggle={toggle} />
+        <DiscountProgress price={price} unlock={unlock} />
+      </div>
+      <section className={styles.purchase} aria-label="Resumen de tu red">
+        <WebSummary price={price} />
+        <button ref={purchase} type="button" className={`button ${styles.buy}`} disabled={!price.lines.length} onClick={submit}>
+          {editing ? "Guardar cambios en el carrito" : "Añadir mi red al carrito"}
+        </button>
+        {editing && <Link href="/carrito" className={styles.cancel}>Cancelar edición</Link>}
+        {error && <p role="status">{error}</p>}
+      </section>
     </div>
-    <section className={styles.catalog} aria-label="Seleccionar servicios">
+    <section ref={catalog} className={styles.catalog} aria-label="Seleccionar servicios">
       <div className={styles.tools}>
         <Link href="/favoritos">Usar favoritos</Link>
         <button type="button" disabled={!choices.length} onClick={() => { setPreferred({}); commit([]); }}>Limpiar selección</button>
@@ -139,16 +182,18 @@ function Builder({ initial, seeded, editing }: { initial: readonly PlanChoice[];
       {remaining.length > 0 && <button className={styles.more} type="button" aria-expanded={expanded}
         onClick={() => setExpanded(!expanded)}>{expanded ? "Ver menos servicios" : "Ver todos los servicios"} <ChevronDown size={17} /></button>}
     </section>
-    <section className={styles.purchase} aria-label="Resumen de tu red">
-      <WebSummary price={price} />
-      <button type="button" className={`button ${styles.buy}`} disabled={!price.lines.length} onClick={(event) => {
-        if (saveGroup(choices, { id: editing?.id, name: editing?.name, source: event.currentTarget })) {
-          if (editing) router.push("/carrito");
-        } else setError("Esta red ya no está en el carrito.");
-      }}>{editing ? "Guardar cambios en el carrito" : "Añadir mi red al carrito"}</button>
-      {editing && <Link href="/carrito" className={styles.cancel}>Cancelar edición</Link>}
-      {error && <p role="status">{error}</p>}
-    </section>
+    {showMobileBar && <section className={styles.mobileBar} aria-label="Total de tu red">
+      <div>
+        <small key={unlock?.percent === price.percent ? unlock.sequence : 0}
+          className={unlock?.percent === price.percent ? styles.tierUnlock : undefined}>
+          {price.percent ? `${price.percent}% de descuento` : "Total de tu red"}
+        </small>
+        <strong>{soles(price.total)}</strong>
+      </div>
+      <button type="button" className={`button ${styles.buy}`} disabled={!price.lines.length} onClick={submit}>
+        {editing ? "Guardar cambios" : "Añadir al carrito"}
+      </button>
+    </section>}
   </div>;
 }
 

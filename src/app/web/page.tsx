@@ -17,7 +17,7 @@ export default function WebPage() {
       url: new URL("/web", siteUrl).href,
       inLanguage: "es-PE",
     }).replace(/</g, "\\u003c") }} />
-    <div className={styles.shell}>
+    <div className={`web-content ${styles.shell}`}>
       <header className={styles.heading}>
         <p>AARACH WEB</p>
         <h1>Construye tu propia red.</h1>

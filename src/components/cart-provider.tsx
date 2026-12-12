@@ -20,10 +20,15 @@ const CartContext = createContext<{
   update: (slug: string, planId: string, quantity: number) => void;
 } | null>(null);
 
-export function useCart() {
+export function useCartActions() {
   const actions = useContext(CartContext);
-  const { value, ready } = storage.useValue();
   if (!actions) throw new Error("El carrito requiere CartProvider.");
+  return actions;
+}
+
+export function useCart() {
+  const actions = useCartActions();
+  const { value, ready } = storage.useValue();
   const lines = resolveCart(value.items);
   const groups = resolveGroups(value.groups);
   const count = lines.reduce((sum, line) => sum + line.quantity, 0) + groups.reduce((sum, group) => sum + group.lines.length, 0);
