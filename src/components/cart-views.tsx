@@ -86,7 +86,7 @@ export function CheckoutView() {
       <aside className="order-summary">
         <h2>Tu pedido</h2>
         <div className="total-row total-final"><span>Total</span><strong>{soles(cartTotal(items))}</strong></div>
-        <p>Revisa los datos y abre WhatsApp para enviar el pedido a AARVEX.</p>
+        <p>Revisa los datos y abre WhatsApp para enviar el pedido a AARACH.</p>
         <a className="button button-blue" href={whatsappLink(message)} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} /> Abrir WhatsApp</a>
         <button type="button" className="continue-link" aria-expanded={preview} aria-controls="pedido-mensaje" onClick={() => setPreview(!preview)}>{preview ? "Ocultar mensaje" : "Ver mensaje del pedido"}</button>
         <Link className="continue-link" href={direct ? `/tienda/${slug}` : "/carrito"}>{direct ? "Volver al servicio" : "Volver al carrito"}</Link>

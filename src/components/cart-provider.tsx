@@ -6,7 +6,9 @@ import Link from "next/link";
 import { Check, X } from "lucide-react";
 import { maxQuantity, resolveCart, type CartItem } from "@/lib/cart";
 
-const key = "aarvex-cart-v1";
+const key = "aarach-cart-v1";
+// Keep carts created before the rebrand until their next update.
+const previousCartKey = "aarvex-cart-v1";
 const empty: CartItem[] = [];
 const serverSnapshot = { items: empty, ready: false };
 let snapshot = { items: empty, ready: true };
@@ -15,7 +17,7 @@ const listeners = new Set<() => void>();
 
 function read() {
   try {
-    const value = localStorage.getItem(key);
+    const value = localStorage.getItem(key) ?? localStorage.getItem(previousCartKey);
     if (value === cachedValue) return snapshot;
     cachedValue = value;
     let parsed: unknown;

@@ -41,7 +41,7 @@ export function ProductCard({ product }: { product: Product }) {
 }
 
 const questions = [
-  ["¿Cómo hago un pedido?", "Elige un servicio y la duración que prefieras. Puedes comprar directamente o reunir varios servicios en tu carrito. Revisa el resumen y envía tu pedido a AARVEX por WhatsApp."],
+  ["¿Cómo hago un pedido?", "Elige un servicio y la duración que prefieras. Puedes comprar directamente o reunir varios servicios en tu carrito. Revisa el resumen y envía tu pedido a AARACH por WhatsApp."],
   ["¿En qué moneda están los precios?", "Todos los importes del catálogo y del carrito están en soles peruanos (S/)."],
   ["¿Puedo elegir la duración?", "En la ficha de cada servicio puedes ver las duraciones disponibles. Si hay más de una opción, el precio cambia al seleccionarla."],
   ["¿Cómo consulto por activación o renovaciones?", "Escríbenos por WhatsApp con el nombre del servicio. Si ya hiciste un pedido, incluye el plan que elegiste."],

@@ -8,7 +8,7 @@ import { featuredSlugs, findProduct } from "@/lib/catalog";
 const benefits = [
   { icon: ListChecks, title: "Planes y precios claros", text: "Consulta la duración y el importe en soles antes de elegir." },
   { icon: MessageCircle, title: "Pedidos por WhatsApp", text: "Revisa el resumen del carrito y envíalo en un solo mensaje." },
-  { icon: CircleHelp, title: "Contacto directo", text: "Resuelve tus dudas sobre servicios, planes y pedidos con AARVEX." },
+  { icon: CircleHelp, title: "Contacto directo", text: "Resuelve tus dudas sobre servicios, planes y pedidos con AARACH." },
 ];
 
 export default function Home() {
@@ -16,7 +16,7 @@ export default function Home() {
     <section className="hero" aria-labelledby="hero-title">
       <Image className="hero-art" src="/media/hero.webp" alt="" width={1600} height={899} sizes="100vw" preload />
       <div className="hero-copy shell">
-        <p className="hero-label">AARVEX</p>
+        <p className="hero-label">AARACH</p>
         <h1 id="hero-title">Tu mundo digital.<br /><span>Sin límites.</span></h1>
         <p className="hero-description">Entretenimiento, creatividad y productividad.<br className="desktop-break" /> Tus servicios digitales en un solo lugar.</p>
         <div className="hero-actions">

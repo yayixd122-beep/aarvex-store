@@ -18,7 +18,7 @@ export function cartTotal(lines: readonly CartLine[]) {
 
 export function orderMessage(lines: readonly CartLine[]) {
   return [
-    "Hola, AARVEX. Quisiera confirmar este pedido:",
+    "Hola, AARACH. Quisiera confirmar este pedido:",
     "",
     ...lines.flatMap(({ product, plan, quantity }, index) => [
       `${index + 1}. ${product.name}`,

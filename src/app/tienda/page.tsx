@@ -4,7 +4,7 @@ import { ProductCard } from "@/components/storefront";
 import { products } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata = pageMetadata("Tienda", "Explora las suscripciones y servicios digitales de AARVEX. Busca por categoría y compara planes y precios en soles.", "/tienda");
+export const metadata = pageMetadata("Tienda", "Explora las suscripciones y servicios digitales de AARACH. Busca por categoría y compara planes y precios en soles.", "/tienda");
 
 export default function StorePage() {
   return <div className="light-page">

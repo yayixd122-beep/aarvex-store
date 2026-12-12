@@ -36,7 +36,7 @@ export default async function ProductPage({ params }: PageProps<"/tienda/[slug]"
           <h1>{product.name}</h1>
           <p className="product-description">{product.description}</p>
           <ProductConfigurator product={product} />
-          <a className="text-link detail-support" href={whatsappLink(`Hola, AARVEX. Tengo una consulta sobre ${product.name}.`)} target="_blank" rel="noopener noreferrer">
+          <a className="text-link detail-support" href={whatsappLink(`Hola, AARACH. Tengo una consulta sobre ${product.name}.`)} target="_blank" rel="noopener noreferrer">
             <MessageCircle size={17} /> Consultar sobre este servicio
           </a>
         </div>

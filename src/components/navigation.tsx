@@ -6,6 +6,7 @@ import { Search, ShoppingBag, Menu, X, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCart } from "./cart-provider";
+import { Brand } from "./brand";
 
 const links = [
   ["Inicio", "/"],
@@ -14,10 +15,6 @@ const links = [
   ["Preguntas frecuentes", "/preguntas-frecuentes"],
   ["Soporte", "/soporte"],
 ];
-
-export function Brand() {
-  return <Link href="/" className="brand" aria-label="AARVEX, inicio"><span className="brand-mark" aria-hidden="true" />AARVEX</Link>;
-}
 
 export function Navigation() {
   const pathname = usePathname();
@@ -46,7 +43,7 @@ export function Navigation() {
     <header className="site-header">
       <a className="skip-link" href="#contenido">Saltar al contenido</a>
       <div className="shell nav-row">
-        <Brand />
+        <Brand onClick={() => setPanel(null)} />
         <nav className="desktop-nav" aria-label="Principal">
           {links.map(([label, href]) => <Link key={href} href={href} aria-current={isCurrent(href) ? "page" : undefined} onClick={() => setPanel(null)}>{label}</Link>)}
         </nav>
