@@ -6,6 +6,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { duration, soles, type Product } from "@/lib/catalog";
 import { useCart } from "./cart-provider";
+import { CompareButton } from "./comparison";
+import { FavoriteButton } from "./favorites";
 
 export function ProductConfigurator({ product }: { product: Product }) {
   const [planId, setPlanId] = useState(product.plans[0].id);
@@ -51,8 +53,8 @@ export function ProductConfigurator({ product }: { product: Product }) {
       </AnimatePresence>
     </div>
     {product.available ? <div className="config-actions">
-      <button className="button button-primary" onClick={() => {
-        if (add(product.slug, plan.id, product.name)) setConfirmation({ slug: product.slug, planId: plan.id });
+      <button className="button button-primary" onClick={(event) => {
+        if (add(product.slug, plan.id, product.name, event.currentTarget)) setConfirmation({ slug: product.slug, planId: plan.id });
       }}>
         {confirmed
           ? <span className="cart-add-confirmation" aria-hidden="true"><Check size={18} /></span>
@@ -60,7 +62,9 @@ export function ProductConfigurator({ product }: { product: Product }) {
         Añadir al carrito
       </button>
       <Link className="button button-outline" href={directUrl}>Comprar directamente <ChevronRight size={17} /></Link>
+      <FavoriteButton product={product} />
     </div> : <p className="muted">Actualmente no disponible.</p>}
+    {product.available && <CompareButton key={plan.id} choice={{ slug: product.slug, planId: plan.id }} />}
   </div>;
 }
 

@@ -42,6 +42,20 @@
   height: auto;
 }
 
+.trigger { display: block; width: 100%; position: relative; border-radius: 50%; }
+.trigger::before { content: ""; position: absolute; inset: -7px -4px; pointer-events: auto; }
+.trigger[data-escaped="true"] { animation: escape-spider .34s ease-in both; }
+.trigger[data-escaped="true"]::before { pointer-events: none; }
+.trigger[data-escaped="true"] .legs { animation: step .075s linear infinite alternate; }
+.spider:has(.trigger[data-escaped="true"]) .thread { opacity: 0; transition: opacity .25s; }
+.spider:focus-within { animation-play-state: paused; }
+@keyframes escape-spider { to { transform: translate(var(--escape-x), var(--escape-y)) rotate(-16deg); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger[data-escaped="true"] { animation: none; visibility: hidden; }
+  .trigger[data-escaped="true"] .legs { animation: none; }
+}
+
 .walk {
   top: min(54%, 380px);
   animation: walk var(--spider-duration) linear both;
@@ -91,13 +105,13 @@
 }
 
 @keyframes walk {
-  0% { transform: translateY(6px) rotate(-5deg); opacity: 0; }
-  6% { opacity: .88; }
+  0% { transform: translateY(6px) rotate(-5deg); opacity: 0; visibility: hidden; }
+  6% { opacity: .88; visibility: visible; }
   25% { transform: translate(2px, calc(var(--walk-distance) * -.24)) rotate(5deg); }
   50% { transform: translate(-1px, calc(var(--walk-distance) * -.48)) rotate(-5deg); }
   75% { transform: translate(2px, calc(var(--walk-distance) * -.76)) rotate(4deg); }
   91% { opacity: .88; }
-  100% { transform: translateY(calc(0px - var(--walk-distance))) rotate(-3deg); opacity: 0; }
+  100% { transform: translateY(calc(0px - var(--walk-distance))) rotate(-3deg); opacity: 0; visibility: hidden; }
 }
 
 @keyframes drop {

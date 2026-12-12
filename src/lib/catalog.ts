@@ -72,9 +72,5 @@ export function duration(months: number) {
   return months === 1 ? "1 mes" : `${months} meses`;
 }
 
-export const officialWhatsApp = "51917974811";
-
-export function whatsappLink(message: string) {
-  return `https://wa.me/${officialWhatsApp}?text=${encodeURIComponent(message)}`;
-}
+export { officialWhatsApp, whatsappLink } from "./commercial";
 

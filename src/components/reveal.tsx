@@ -2,18 +2,26 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { reducedMotionQuery } from "@/lib/motion";
 
 export function Reveal() {
   const path = usePathname();
 
   useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => document.documentElement.toggleAttribute("data-tab-hidden", document.hidden);
+    update();
+    document.addEventListener("visibilitychange", update);
+    return () => document.removeEventListener("visibilitychange", update);
+  }, []);
+
+  useEffect(() => {
+    const preference = window.matchMedia(reducedMotionQuery);
     let dispose: (() => void) | undefined;
 
     function configure() {
       dispose?.();
       dispose = undefined;
-      if (preference.matches) return;
+      if (preference.matches || document.hidden) return;
       let stale = false;
       let cleanup: (() => void) | undefined;
 
@@ -32,8 +40,10 @@ export function Reveal() {
 
     configure();
     preference.addEventListener("change", configure);
+    document.addEventListener("visibilitychange", configure);
     return () => {
       preference.removeEventListener("change", configure);
+      document.removeEventListener("visibilitychange", configure);
       dispose?.();
     };
   }, [path]);
@@ -47,7 +57,7 @@ export function RevealSection({ className, children }: { className: string; chil
   useEffect(() => {
     const target = section.current;
     if (!target) return;
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const preference = window.matchMedia(reducedMotionQuery);
     let dispose: (() => void) | undefined;
 
     function configure() {

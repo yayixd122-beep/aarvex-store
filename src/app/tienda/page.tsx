@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { CatalogBrowser } from "@/components/catalog-browser";
 import { ProductCard } from "@/components/storefront";
+import { ComparisonLink } from "@/components/comparison";
 import { products } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/seo";
 
@@ -9,7 +10,7 @@ export const metadata = pageMetadata("Tienda", "Explora las suscripciones y serv
 export default function StorePage() {
   return <div className="light-page">
     <div className="shell page-space">
-      <div className="page-heading"><h1>Tienda.</h1><p>Encuentra el servicio y el plan que van contigo.</p></div>
+      <div className="page-heading section-heading-row"><div><h1>Tienda.</h1><p>Encuentra el servicio y el plan que van contigo.</p></div><ComparisonLink /></div>
       <div id="filtros">
         <Suspense fallback={
           <>

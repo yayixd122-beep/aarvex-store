@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ChevronRight, Film, Headphones, PenTool, Sparkles, Tv } from "lucide-react";
 import { categories, duration, initialPrice, soles, type Category, type Product } from "@/lib/catalog";
+import { FavoriteButton } from "./favorites";
 
 const categoryIcons = { entretenimiento: Film, musica: Headphones, diseno: PenTool, productividad: Sparkles, television: Tv };
 
@@ -24,6 +25,7 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <article className="product-card">
       <div className="card-copy">
+        <FavoriteButton product={product} />
         <p className="card-category">{categories[product.category]}</p>
         <h3>{product.name}</h3>
       </div>

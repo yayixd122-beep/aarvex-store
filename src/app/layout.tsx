@@ -12,7 +12,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   ...pageMetadata("Suscripciones y servicios digitales", storeDescription, "/"),
   title: { default: "AARACH", template: "%s | AARACH" },
-  metadataBase: siteUrl ? new URL(siteUrl) : undefined,
+  metadataBase: new URL(siteUrl),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

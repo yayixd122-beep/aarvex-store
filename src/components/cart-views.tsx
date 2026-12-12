@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { ArrowRight, MessageCircle, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { duration, soles, whatsappLink } from "@/lib/catalog";
-import { cartTotal, maxQuantity, orderMessage, resolveCart, type CartLine } from "@/lib/cart";
+import { maxQuantity, orderMessage, orderTotals, resolveCart, type CartLine, type ResolvedGroup } from "@/lib/cart";
 import { useCart } from "./cart-provider";
 
 export function CartLoading() {
@@ -51,25 +51,54 @@ function OrderLines({ lines, editable = false }: { lines: CartLine[]; editable?:
   </ul>;
 }
 
+function GroupLines({ groups, editable = false }: { groups: ResolvedGroup[]; editable?: boolean }) {
+  const { removeGroup } = useCart();
+  return groups.map((group) => <section className="order-lines group-order" key={group.id}>
+    <p className="group-label">AARACH WEB</p>
+    <h2>{group.name}</h2>
+    <ul>{group.lines.map(({ product, plan, eligible }) => <li className="total-row" key={product.slug}>
+      <div><strong>{product.name}</strong><small>{plan.name} · {duration(plan.months)}{!eligible && " · Sin descuento"}</small></div>
+      <span>{soles(plan.price)}</span>
+    </li>)}</ul>
+    {!group.lines.length && <p>Los servicios de esta red ya no están disponibles.</p>}
+    {group.lines.length > 0 && <OrderTotals subtotal={group.subtotal} saving={group.saving} total={group.total} discount={`Descuento WEB (${group.percent}%)`} />}
+    {editable && <div className="config-actions">
+      <Link className="button button-outline" href={`/web?editar=${encodeURIComponent(group.id)}`}>Editar red</Link>
+      <button type="button" className="button remove-item" onClick={() => removeGroup(group.id)}><Trash2 size={17} /> Eliminar red</button>
+    </div>}
+  </section>);
+}
+
+function OrderTotals({ subtotal, saving, total, discount = "Descuento WEB" }: ReturnType<typeof orderTotals> & { discount?: string }) {
+  return <>
+    <div className="total-row"><span>Subtotal</span><span>{soles(subtotal)}</span></div>
+    {(saving > 0 || discount !== "Descuento WEB") && <div className="total-row"><span>{discount}</span><span>− {soles(saving)}</span></div>}
+    <div className="total-row total-final"><span>Total</span><strong>{soles(total)}</strong></div>
+  </>;
+}
+
 export function CartView() {
-  const { lines, ready } = useCart();
+  const { lines, groups, ready } = useCart();
   if (!ready) return <CartLoading />;
-  if (!lines.length) return <EmptyOrder />;
+  if (!lines.length && !groups.length) return <EmptyOrder />;
+  const totals = orderTotals(lines, groups);
 
   return <div className="order-layout">
-    <OrderLines lines={lines} editable />
+    <div className="order-stack">
+      {lines.length > 0 && <OrderLines lines={lines} editable />}
+      <GroupLines groups={groups} editable />
+    </div>
     <aside className="order-summary">
       <h2>Resumen</h2>
-      <div className="total-row"><span>Subtotal</span><span>{soles(cartTotal(lines))}</span></div>
-      <div className="total-row total-final"><span>Total</span><strong>{soles(cartTotal(lines))}</strong></div>
-      <Link className="button button-primary" href="/finalizar-pedido">Finalizar pedido <ArrowRight size={17} /></Link>
+      <OrderTotals {...totals} />
+      {(lines.length > 0 || groups.some((group) => group.lines.length > 0)) && <Link className="button button-primary" href="/finalizar-pedido">Finalizar pedido <ArrowRight size={17} /></Link>}
       <Link className="continue-link" href="/tienda">Continuar explorando</Link>
     </aside>
   </div>;
 }
 
 export function CheckoutView() {
-  const { lines, ready } = useCart();
+  const { lines, groups, ready } = useCart();
   const params = useSearchParams();
   const slug = params.get("servicio");
   const planId = params.get("plan");
@@ -77,16 +106,21 @@ export function CheckoutView() {
   const items = direct ? resolveCart([{ slug: slug ?? "", planId: planId ?? "", quantity: 1 }]) : lines;
   const [preview, setPreview] = useState(false);
   if (!direct && !ready) return <CartLoading />;
-  if (!items.length) return <EmptyOrder direct={direct} />;
-  const message = orderMessage(items);
+  const includedGroups = direct ? [] : groups.filter((group) => group.lines.length);
+  if (!items.length && !includedGroups.length) return <EmptyOrder direct={direct} />;
+  const message = orderMessage(items, includedGroups);
 
   return <>
     <div className="order-layout">
-      <OrderLines lines={items} />
+      <div className="order-stack">
+        {items.length > 0 && <OrderLines lines={items} />}
+        <GroupLines groups={includedGroups} />
+      </div>
       <aside className="order-summary">
         <h2>Tu pedido</h2>
-        <div className="total-row total-final"><span>Total</span><strong>{soles(cartTotal(items))}</strong></div>
+        <OrderTotals {...orderTotals(items, includedGroups)} />
         <p>Revisa los datos y abre WhatsApp para enviar el pedido a AARACH.</p>
+        <p>Importes sujetos a confirmación comercial.</p>
         <a className="button button-primary" href={whatsappLink(message)} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} /> Abrir WhatsApp</a>
         <button type="button" className="continue-link" aria-expanded={preview} aria-controls="pedido-mensaje" onClick={() => setPreview(!preview)}>{preview ? "Ocultar mensaje" : "Ver mensaje del pedido"}</button>
         <Link className="continue-link" href={direct ? `/tienda/${slug}` : "/carrito"}>{direct ? "Volver al servicio" : "Volver al carrito"}</Link>

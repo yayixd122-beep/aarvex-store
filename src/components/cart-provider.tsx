@@ -1,85 +1,40 @@
-"use client";
+﻿"use client";
 
-import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { Check, X } from "lucide-react";
-import { maxQuantity, resolveCart, type CartItem } from "@/lib/cart";
+import { maxQuantity, readCart, resolveCart, resolveGroups, type CartItem } from "@/lib/cart";
+import { localState } from "@/lib/local-state";
+import { priceWeb, resolvePlan } from "@/lib/web-pricing";
+import type { PlanChoice } from "@/lib/web-config";
+import { useCartThread } from "./cart-thread";
 
-const key = "aarach-cart-v1";
-// Keep carts created before the rebrand until their next update.
-const previousCartKey = "aarvex-cart-v1";
-const empty: CartItem[] = [];
-const serverSnapshot = { items: empty, ready: false };
-let snapshot = { items: empty, ready: true };
-let cachedValue: string | null | undefined;
-const listeners = new Set<() => void>();
-
-function read() {
-  try {
-    const value = localStorage.getItem(key) ?? localStorage.getItem(previousCartKey);
-    if (value === cachedValue) return snapshot;
-    cachedValue = value;
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(value ?? "[]");
-    } catch {
-      parsed = [];
-    }
-    const items = Array.isArray(parsed) ? parsed.filter((item): item is CartItem =>
-      item && typeof item.slug === "string" && typeof item.planId === "string" &&
-      Number.isInteger(item.quantity) && item.quantity > 0 && item.quantity <= maxQuantity
-    ) : empty;
-    snapshot = { items, ready: true };
-  } catch {
-    // Keep the in-memory cart usable when storage is unavailable.
-  }
-  return snapshot;
-}
-
-function emit() {
-  listeners.forEach((listener) => listener());
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  if (listeners.size === 1) window.addEventListener("storage", emit);
-  return () => {
-    listeners.delete(listener);
-    if (!listeners.size) window.removeEventListener("storage", emit);
-  };
-}
-
-function save(items: CartItem[]) {
-  snapshot = { items, ready: true };
-  const value = JSON.stringify(items);
-  try {
-    localStorage.setItem(key, value);
-    cachedValue = value;
-  } catch {
-    // The latest selection remains available in this tab.
-  }
-  emit();
-}
+const storage = localState("aarach-cart-v1", readCart(null), readCart, "aarvex-cart-v1");
 
 const CartContext = createContext<{
-  add: (slug: string, planId: string, name?: string) => boolean;
+  add: (slug: string, planId: string, name?: string, source?: HTMLElement) => boolean;
+  saveGroup: (choices: readonly PlanChoice[], options?: { id?: string; name?: string; source?: HTMLElement }) => boolean;
+  removeGroup: (id: string) => void;
   additionVersion: number;
   update: (slug: string, planId: string, quantity: number) => void;
 } | null>(null);
 
 export function useCart() {
   const actions = useContext(CartContext);
-  const { items, ready } = useSyncExternalStore(subscribe, read, () => serverSnapshot);
+  const { value, ready } = storage.useValue();
   if (!actions) throw new Error("El carrito requiere CartProvider.");
-  const lines = resolveCart(items);
-  return { ...actions, lines, ready, count: lines.reduce((sum, line) => sum + line.quantity, 0) };
+  const lines = resolveCart(value.items);
+  const groups = resolveGroups(value.groups);
+  const count = lines.reduce((sum, line) => sum + line.quantity, 0) + groups.reduce((sum, group) => sum + group.lines.length, 0);
+  return { ...actions, lines, groups, ready, count };
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [notice, setNotice] = useState<{ text: string } | null>(null);
+  const [notice, setNotice] = useState<{ text: string; added: boolean } | null>(null);
   const [additionVersion, setAdditionVersion] = useState(0);
   const reduced = useReducedMotion();
+  const thread = useCartThread();
 
   useEffect(() => {
     if (!notice) return;
@@ -88,38 +43,68 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [notice]);
 
   function update(slug: string, planId: string, quantity: number) {
-    const items = read().items;
+    const cart = storage.read().value;
     const same = (item: CartItem) => item.slug === slug && item.planId === planId;
-    const other = items.filter((item) => !same(item));
     const next = { slug, planId, quantity: Math.min(quantity, maxQuantity) };
-    save(quantity <= 0 ? other : items.some(same)
-      ? items.map((item) => same(item) ? next : item)
-      : [...other, next]);
+    const items = quantity <= 0 ? cart.items.filter((item) => !same(item)) : cart.items.some(same)
+      ? cart.items.map((item) => same(item) ? next : item)
+      : [...cart.items, next];
+    storage.save({ ...cart, items });
+    if (quantity <= 0) setNotice({ text: "Servicio eliminado del carrito.", added: false });
   }
 
-  function add(slug: string, planId: string, name?: string) {
-    const quantity = read().items.find((item) => item.slug === slug && item.planId === planId)?.quantity ?? 0;
+  function confirm(text: string, source?: HTMLElement) {
+    setAdditionVersion((version) => version + 1);
+    setNotice({ text, added: true });
+    thread.launch(source);
+  }
+
+  function add(slug: string, planId: string, name?: string, source?: HTMLElement) {
+    const line = resolvePlan({ slug, planId });
+    if (!line) return false;
+    const label = name ?? line.product.name;
+    const quantity = storage.read().value.items.find((item) => item.slug === slug && item.planId === planId)?.quantity ?? 0;
     if (quantity >= maxQuantity) {
-      if (name) setNotice({ text: `Límite de unidades: ${name}` });
+      setNotice({ text: `Límite de unidades: ${label}`, added: false });
       return false;
     }
-
     update(slug, planId, quantity + 1);
-    setAdditionVersion((version) => version + 1);
-    if (name) setNotice({ text: `Añadido: ${name}` });
+    confirm(`Añadido: ${label}`, source);
     return true;
   }
 
+  function saveGroup(choices: readonly PlanChoice[], { id, name = "Mi red digital", source }: { id?: string; name?: string; source?: HTMLElement } = {}) {
+    const { lines } = priceWeb(choices);
+    if (!lines.length) return false;
+    const cart = storage.read().value;
+    if (id && !cart.groups.some((group) => group.id === id)) return false;
+    let newId = cart.groups.length;
+    while (cart.groups.some((group) => group.id === String(newId))) newId += 1;
+    const group = { id: id ?? String(newId), name, choices: lines.map(({ slug, planId }) => ({ slug, planId })) };
+    const groups = id ? cart.groups.map((item) => item.id === id ? group : item) : [...cart.groups, group];
+    storage.save({ ...cart, groups });
+    if (id) setNotice({ text: "Red actualizada.", added: true });
+    else confirm(`Añadido: ${name}`, source);
+    return true;
+  }
+
+  function removeGroup(id: string) {
+    const cart = storage.read().value;
+    storage.save({ ...cart, groups: cart.groups.filter((group) => group.id !== id) });
+    setNotice({ text: "Red eliminada del carrito.", added: false });
+  }
+
   return (
-    <CartContext.Provider value={{ add, update, additionVersion }}>
+    <CartContext.Provider value={{ add, update, saveGroup, removeGroup, additionVersion }}>
       {children}
+      {thread.effect}
       <div className="toast-position" role="status" aria-live="polite">
         <AnimatePresence>
           {notice && <motion.div className="toast" initial={reduced ? false : { y: 12, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }} exit={reduced ? undefined : { y: 8, opacity: 0 }} transition={{ duration: 0.18 }}>
             <Check size={18} aria-hidden="true" />
             <span>{notice.text}</span>
-            <Link href="/carrito" onClick={() => setNotice(null)}>Ver carrito</Link>
+            {notice.added && <Link href="/carrito" onClick={() => setNotice(null)}>Ver carrito</Link>}
             <button className="icon-button" onClick={() => setNotice(null)} aria-label="Cerrar aviso"><X size={17} /></button>
           </motion.div>}
         </AnimatePresence>
@@ -127,4 +112,3 @@ export function CartProvider({ children }: { children: ReactNode }) {
     </CartContext.Provider>
   );
 }
-

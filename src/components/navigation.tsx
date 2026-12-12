@@ -2,15 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Search, ShoppingBag, Menu, X, ArrowUpRight } from "lucide-react";
+import { Search, ShoppingBag, Menu, X, ArrowUpRight, Heart } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCart } from "./cart-provider";
 import { Brand } from "./brand";
+import { useFavorites } from "./favorites";
 
 const links = [
   ["Inicio", "/"],
   ["Tienda", "/tienda"],
+  ["AARACH WEB", "/web"],
   ["Preguntas frecuentes", "/preguntas-frecuentes"],
   ["Soporte", "/soporte"],
 ];
@@ -18,6 +20,7 @@ const links = [
 export function Navigation() {
   const pathname = usePathname();
   const { count, additionVersion } = useCart();
+  const { value: favorites } = useFavorites();
   const [panel, setPanel] = useState<"menu" | "search" | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const searchButton = useRef<HTMLButtonElement>(null);
@@ -44,14 +47,19 @@ export function Navigation() {
       <div className="shell nav-row">
         <Brand onClick={() => setPanel(null)} />
         <nav className="desktop-nav" aria-label="Principal">
-          {links.map(([label, href]) => <Link key={href} href={href} aria-current={isCurrent(href) ? "page" : undefined} onClick={() => setPanel(null)}>{label}</Link>)}
+          {links.map(([label, href]) => <Link key={href} href={href} className={href === "/web" ? "nav-web" : undefined} aria-current={isCurrent(href) ? "page" : undefined} onClick={() => setPanel(null)}>{label}</Link>)}
         </nav>
         <div className="nav-actions">
           <button ref={searchButton} className="icon-button" aria-label={panel === "search" ? "Cerrar buscador" : "Abrir buscador"}
             aria-expanded={panel === "search"} onClick={() => setPanel(panel === "search" ? null : "search")}>
             {panel === "search" ? <X size={19} /> : <Search size={19} />}
           </button>
-          <Link className="icon-button bag-link" href="/carrito" aria-label={`Carrito, ${count} unidades`} onClick={() => setPanel(null)}>
+          <Link className="icon-button bag-link" href="/favoritos" aria-label={`Favoritos, ${favorites.length} servicios`}
+            aria-current={isCurrent("/favoritos") ? "page" : undefined} onClick={() => setPanel(null)}>
+            <Heart size={19} />
+            {favorites.length > 0 && <span className="cart-count" aria-hidden="true">{favorites.length}</span>}
+          </Link>
+          <Link className="icon-button bag-link" href="/carrito" aria-label={`Carrito, ${count} unidades`} data-cart-target onClick={() => setPanel(null)}>
             <ShoppingBag size={19} />
             <span key={additionVersion} aria-hidden="true" className={additionVersion ? "cart-count cart-count-pulse" : "cart-count"}>{count}</span>
           </Link>
@@ -68,7 +76,7 @@ export function Navigation() {
             exit={reduced ? undefined : { opacity: 0, y: -8 }} transition={{ duration: 0.16 }}>
             {panel === "menu" ? (
               <nav className="shell mobile-menu" aria-label="Principal móvil">
-                {links.map(([label, href]) => <Link key={href} href={href} aria-current={isCurrent(href) ? "page" : undefined} onClick={() => setPanel(null)}>{label}<ArrowUpRight size={16} /></Link>)}
+                {links.map(([label, href]) => <Link key={href} href={href} className={href === "/web" ? "nav-web" : undefined} aria-current={isCurrent(href) ? "page" : undefined} onClick={() => setPanel(null)}>{label}<ArrowUpRight size={16} /></Link>)}
               </nav>
             ) : (
               <form className="shell nav-search" action="/tienda" onSubmit={() => setPanel(null)}>

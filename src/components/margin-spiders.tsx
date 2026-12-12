@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type Ref } from "react";
+import { reducedMotionQuery } from "@/lib/motion";
 import styles from "./margin-spiders.module.css";
 
 const routes = [
@@ -23,7 +24,7 @@ export function MarginSpiders() {
   const drawing = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reducedMotion = window.matchMedia(reducedMotionQuery);
     const narrowScreen = window.matchMedia("(max-width: 640px)");
     const layer = margin.current;
     const hero = layer?.parentElement;
@@ -113,11 +114,11 @@ export function MarginSpiders() {
 
   return (
     <div ref={margin} data-margin-spider={appearance?.motion ?? "resting"}
-      className={`${styles.margin} ${styles[side]}${appearance ? "" : ` ${styles.resting}`}`} aria-hidden="true">
+      className={`${styles.margin} ${styles[side]}${appearance ? "" : ` ${styles.resting}`}`}>
       <div key={appearance?.motion ?? "resting"} data-spider-curious={curious ? "" : undefined}
         className={`${styles.spider}${appearance ? ` ${styles[appearance.motion]}` : ""}${curious ? ` ${styles.curious}` : ""}`}>
         {appearance?.motion === "drop" && <span className={styles.thread} />}
-        <SpiderDrawing drawing={drawing} />
+        {appearance ? <SpiderTrigger side={side} motion={appearance.motion} drawing={drawing} /> : <SpiderDrawing />}
       </div>
     </div>
   );
@@ -129,25 +130,43 @@ export function ChapterSpider({ side, motion, desktopOnly = false }: Appearance 
 
   useEffect(() => {
     if (!margin.current) return;
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), visibilityOptions);
+    let visible = false;
+    const update = () => setInView(visible && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    }, visibilityOptions);
     observer.observe(margin.current);
-    return () => observer.disconnect();
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", update);
+    };
   }, []);
 
   return (
     <div ref={margin} data-chapter-spider={motion} data-spider-in-view={inView ? "" : undefined}
-      className={`${styles.margin} ${styles.chapter} ${styles[side]}${desktopOnly ? ` ${styles.desktopOnly}` : ""}`} aria-hidden="true">
+      className={`${styles.margin} ${styles.chapter} ${styles[side]}${desktopOnly ? ` ${styles.desktopOnly}` : ""}`}>
       <div className={`${styles.spider} ${styles[motion]}`}>
         {motion === "drop" && <span className={styles.thread} />}
-        <SpiderDrawing />
+        {inView && <SpiderTrigger side={side} motion={motion} />}
       </div>
     </div>
   );
 }
 
-function SpiderDrawing({ drawing }: { drawing?: Ref<SVGSVGElement> }) {
+function SpiderTrigger({ side, motion, drawing }: Appearance & { drawing?: Ref<SVGSVGElement> }) {
+  const [escaped, setEscaped] = useState(false);
+  return <button type="button" className={styles.trigger} aria-label="Ahuyentar arañita"
+    data-escaped={escaped} disabled={escaped} onClick={() => setEscaped(true)}
+    style={{ "--escape-x": side === "left" ? "-28px" : "28px", "--escape-y": motion === "drop" ? "-78px" : "-36px" } as React.CSSProperties}>
+    <SpiderDrawing drawing={drawing} />
+  </button>;
+}
+
+export function SpiderDrawing({ drawing }: { drawing?: Ref<SVGSVGElement> }) {
   return (
-    <svg ref={drawing} viewBox="0 0 24 24" focusable="false" className={styles.drawing}>
+    <svg ref={drawing} viewBox="0 0 24 24" focusable="false" aria-hidden="true" className={styles.drawing}>
       <g fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
         <path className={`${styles.legs} ${styles.frontLeft}`} d="M10 9 6 6 4 3" />
         <path className={`${styles.legs} ${styles.alternate} ${styles.frontRight}`} d="M14 9 18 6 20 3" />

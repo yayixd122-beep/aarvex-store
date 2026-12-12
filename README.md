@@ -12,11 +12,13 @@ npm run build
 npm start
 ```
 
-Define `NEXT_PUBLIC_SITE_URL` en `.env.local` o en el entorno de compilación con el origen HTTPS definitivo. La URL habilita las etiquetas canónicas, las imágenes de Open Graph y el sitemap. Sin una URL pública el sitio solicita a los robots que omitan la indexación.
+El origen predeterminado para las etiquetas canónicas, Open Graph y el sitemap es `https://store.proyectoss.site`. `NEXT_PUBLIC_SITE_URL` permite configurarlo en el entorno de compilación. Las vistas previas de Vercel solicitan a los robots que omitan la indexación.
 
-El catálogo y el WhatsApp comercial se gestionan en `src/lib/catalog.ts`. Los precios se registran en céntimos de sol. Cada servicio usa su propia ruta y una ilustración WebP en `public/media`. Para añadir una variante con la misma duración que otra, usa identificadores de plan distintos.
+El catálogo se gestiona en `src/lib/catalog.ts` y el WhatsApp comercial en `src/lib/commercial.ts`. Los precios se registran en céntimos de sol. Cada servicio usa su propia ruta y una ilustración WebP en `public/media`. Para añadir una variante con la misma duración que otra, usa identificadores de plan distintos.
 
-El carrito conserva sus artículos en el navegador. Finalizar un pedido abre WhatsApp con el resumen para que el cliente revise y envíe el mensaje.
+El navegador conserva el carrito, el borrador de AARACH WEB, los favoritos y la comparación. Finalizar un pedido abre WhatsApp con el resumen para que el cliente revise y envíe el mensaje.
+
+Los niveles, las exclusiones y los combos prediseñados se gestionan en `src/lib/web-config.ts`. Los servicios elegibles distintos determinan el nivel y el descuento se aplica a su subtotal en céntimos. Una exclusión con `slug` cubre un servicio completo. Si incluye `planId`, cubre ese plan. Activa un combo con `active: true` tras su aprobación comercial.
 
 ## Recursos gráficos
 
