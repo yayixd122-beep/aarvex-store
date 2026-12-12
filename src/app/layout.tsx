@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { Analytics } from "@vercel/analytics/next";
 import { CartProvider } from "@/components/cart-provider";
 import { Navigation } from "@/components/navigation";
 import { Brand } from "@/components/brand";
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </footer>
         </CartProvider>
         <Reveal />
+        <Analytics />
       </body>
     </html>
   );
