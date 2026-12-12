@@ -34,7 +34,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   <a href={whatsappLink("Hola, AARACH. Tengo una consulta.")} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowUpRight size={14} /></a>
                 </div>
               </div>
-              <div className="footer-bottom"><span>© AARACH</span><span>Perú · Precios en soles (S/)</span></div>
+              <div className="footer-bottom">
+                <span>© AARACH</span>
+                <span>Creado por <span className="footer-signature">Aaron Vasquez</span></span>
+                <span>Perú · Precios en soles (S/)</span>
+              </div>
             </div>
           </footer>
         </CartProvider>
