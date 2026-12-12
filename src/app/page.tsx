@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronRight, CircleHelp, ListChecks, MessageCircle } from "lucide-react";
 import { Carousel } from "@/components/carousel";
+import { MarginSpiders } from "@/components/margin-spiders";
 import { CategoryLinks, FaqList, ProductCard } from "@/components/storefront";
 import { featuredSlugs, findProduct } from "@/lib/catalog";
 
@@ -13,6 +14,7 @@ const benefits = [
 
 export default function Home() {
   return <>
+    <MarginSpiders />
     <section className="hero" aria-labelledby="hero-title">
       <Image className="hero-art" src="/media/hero.webp" alt="" width={1600} height={899} sizes="100vw" preload />
       <div className="hero-copy shell">

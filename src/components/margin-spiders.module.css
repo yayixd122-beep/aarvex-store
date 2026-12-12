@@ -1,0 +1,95 @@
+.margin {
+  position: fixed;
+  z-index: 2;
+  inset-block: calc(var(--nav-height) + 8px) 12px;
+  width: max(var(--gutter), calc((100% - var(--shell)) / 2));
+  overflow: clip;
+  pointer-events: none;
+  color: #ed263d;
+  --spider-size: 18px;
+  --drop-distance: 87px;
+}
+
+.left { left: 0; }
+.right { right: 0; }
+.resting { display: none; }
+
+.spider {
+  position: absolute;
+  left: 50%;
+  width: var(--spider-size);
+  margin-left: calc(var(--spider-size) / -2);
+  opacity: 0;
+}
+
+.drawing {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.walk {
+  top: min(54%, 380px);
+  animation: walk 7.8s ease-in-out both;
+}
+
+.drop {
+  top: 0;
+  animation: drop 7.8s ease-in-out both;
+}
+
+.thread {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  left: calc(50% - .5px);
+  width: 1px;
+  height: calc(var(--drop-distance) + 20px);
+  background: currentColor;
+  opacity: .4;
+}
+
+.legs {
+  transform-origin: center;
+  animation: step .82s ease-in-out infinite alternate;
+}
+
+.alternate { animation-delay: -.82s; }
+.drop .legs { animation-duration: 1.35s; }
+.drop .alternate { animation-delay: -1.35s; }
+
+@keyframes step {
+  from { transform: rotate(-8deg) scaleX(.94); }
+  to { transform: rotate(8deg) scaleX(1.03); }
+}
+
+@keyframes walk {
+  0% { transform: translateY(12px) rotate(-5deg); opacity: 0; }
+  8% { opacity: .88; }
+  40% { transform: translate(2px, -11px) rotate(5deg); }
+  65% { transform: translate(-1px, -29px) rotate(-5deg); }
+  83% { opacity: .88; }
+  100% { transform: translateY(-51px) rotate(3deg); opacity: 0; }
+}
+
+@keyframes drop {
+  0% { transform: translateY(-19px); opacity: 0; }
+  13% { opacity: .86; }
+  63% { transform: translateY(var(--drop-distance)); opacity: .86; }
+  80% { transform: translateY(calc(var(--drop-distance) - 6px)); }
+  100% { transform: translateY(calc(var(--drop-distance) - 30px)); opacity: 0; }
+}
+
+@media (max-width: 640px) {
+  .margin {
+    --spider-size: 12px;
+    --drop-distance: 43px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .margin { display: none; }
+  .resting { display: block; }
+  .resting .spider { top: var(--drop-distance); opacity: .88; }
+  .resting .legs { animation: none; }
+}
