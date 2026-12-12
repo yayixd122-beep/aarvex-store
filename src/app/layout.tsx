@@ -35,8 +35,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 </div>
               </div>
               <div className="footer-bottom">
-                <span>© AARACH</span>
-                <span>Creado por <span className="footer-signature">Aaron Vasquez</span></span>
+                <div>
+                  <span>© AARACH</span>
+                  <small className="footer-credit">Creado por <i>Aaron Vasquez</i></small>
+                </div>
                 <span>Perú · Precios en soles (S/)</span>
               </div>
             </div>
