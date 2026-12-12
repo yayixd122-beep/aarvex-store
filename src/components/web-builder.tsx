@@ -5,21 +5,16 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Check, ChevronDown, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { duration, findProduct, products, soles, type Product } from "@/lib/catalog";
+import { duration, findProduct, soles, type Product } from "@/lib/catalog";
 import { localState } from "@/lib/local-state";
 import { activePresets, priceWeb, readChoices, resolvePlan } from "@/lib/web-pricing";
 import { webTiers, type PlanChoice } from "@/lib/web-config";
-import { useCart } from "./cart-provider";
+import { useCart, useStoreData } from "./cart-provider";
 import { PlanSelect } from "./plan-select";
 import { ServiceWeb } from "./web-spider";
 import styles from "./web-builder.module.css";
 
 const featured = ["netflix-premium", "spotify-premium", "canva-pro", "disney-plus", "prime-video", "hbo-max"];
-const primary = featured.flatMap((slug) => {
-  const product = findProduct(slug);
-  return product?.available ? [product] : [];
-});
-const remaining = products.filter((product) => product.available && !featured.includes(product.slug));
 const draft = localState<PlanChoice[]>("aarach-web-v1", [], readChoices);
 
 type WebPrice = ReturnType<typeof priceWeb>;
@@ -76,16 +71,17 @@ function ServiceCard({ product, choice, planId, toggle, change }: {
 
 export function WebBuilder() {
   const params = useSearchParams();
+  const { products } = useStoreData();
   const cart = useCart();
   const saved = draft.useValue();
   const editId = params.get("editar");
   const editing = editId === null ? undefined : cart.groups.find((group) => group.id === editId);
-  const preset = activePresets().find((item) => item.id === params.get("combo"));
+  const preset = activePresets(products).find((item) => item.id === params.get("combo"));
   const favoriteChoices = params.getAll("favorito").flatMap((value) => {
     const [slug, planId] = value.split(":");
-    return resolvePlan({ slug, planId }) ? [{ slug, planId }] : [];
+    return resolvePlan({ slug, planId }, products) ? [{ slug, planId }] : [];
   });
-  if (!saved.ready || (editId !== null && !cart.ready)) return <p className={styles.message} role="status">Cargando tu red…</p>;
+  if (!saved.ready || (editId !== null && !cart.ready)) return <WebBuilderLoading />;
   if (editId !== null && !editing) return <div className={styles.message}>
     <p>Esta red ya no está en el carrito.</p><Link href="/carrito" className="button button-outline">Volver al carrito</Link>
   </div>;
@@ -94,10 +90,28 @@ export function WebBuilder() {
     editing={editing} />;
 }
 
-function Builder({ initial, seeded, editing }: { initial: readonly PlanChoice[]; seeded: boolean; editing?: { id: string; name: string } }) {
+export function WebBuilderLoading() {
+  return <>
+    <p className="sr-only" role="status">Cargando tu red…</p>
+    <div inert><Builder initial={[]} seeded={false} loading /></div>
+  </>;
+}
+
+function Builder({ initial, seeded, editing, loading = false }: {
+  initial: readonly PlanChoice[];
+  seeded: boolean;
+  editing?: { id: string; name: string };
+  loading?: boolean;
+}) {
   const router = useRouter();
   const { saveGroup } = useCart();
-  const [choices, setChoices] = useState(() => priceWeb(initial).lines.map(({ slug, planId }) => ({ slug, planId })));
+  const { products } = useStoreData();
+  const primary = featured.flatMap((slug) => {
+    const product = findProduct(slug, products);
+    return product?.available ? [product] : [];
+  });
+  const remaining = products.filter((product) => product.available && !featured.includes(product.slug));
+  const [choices, setChoices] = useState(() => priceWeb(initial, undefined, products).lines.map(({ slug, planId }) => ({ slug, planId })));
   const [preferred, setPreferred] = useState<Record<string, string>>({});
   const [expanded, setExpanded] = useState(() => choices.some(({ slug }) => !featured.includes(slug)));
   const [unlock, setUnlock] = useState<Unlock | null>(null);
@@ -105,11 +119,12 @@ function Builder({ initial, seeded, editing }: { initial: readonly PlanChoice[];
   const [showMobileBar, setShowMobileBar] = useState(false);
   const catalog = useRef<HTMLElement>(null);
   const purchase = useRef<HTMLButtonElement>(null);
-  const price = priceWeb(choices);
-  const selected = new Set(choices.map(({ slug }) => slug));
+  const price = priceWeb(choices, undefined, products);
+  const selected = new Set(price.lines.map(({ slug }) => slug));
   const shownOthers = expanded ? remaining : remaining.filter((item) => selected.has(item.slug));
 
   useEffect(() => {
+    if (loading) return;
     const catalogElement = catalog.current;
     const purchaseButton = purchase.current;
     if (!catalogElement || !purchaseButton) return;
@@ -125,10 +140,10 @@ function Builder({ initial, seeded, editing }: { initial: readonly PlanChoice[];
     observer.observe(catalogElement);
     observer.observe(purchaseButton);
     return () => observer.disconnect();
-  }, []);
+  }, [loading]);
 
   function commit(next: PlanChoice[]) {
-    const percent = priceWeb(next).percent;
+    const percent = priceWeb(next, undefined, products).percent;
     if (!document.hidden && percent > price.percent) {
       setUnlock((previous) => ({ percent, sequence: (previous?.sequence ?? 0) + 1 }));
     }
@@ -141,7 +156,7 @@ function Builder({ initial, seeded, editing }: { initial: readonly PlanChoice[];
 
   function toggle(product: Product) {
     if (selected.has(product.slug)) commit(choices.filter(({ slug }) => slug !== product.slug));
-    else commit([...choices, { slug: product.slug, planId: preferred[product.slug] ?? product.plans[0].id }]);
+    else commit([...choices.filter(({ slug }) => slug !== product.slug), { slug: product.slug, planId: preferred[product.slug] ?? product.plans[0].id }]);
   }
 
   function card(product: Product) {
@@ -199,7 +214,8 @@ function Builder({ initial, seeded, editing }: { initial: readonly PlanChoice[];
 
 export function WebPresets() {
   const { saveGroup } = useCart();
-  const combos = activePresets();
+  const { products } = useStoreData();
+  const combos = activePresets(products);
   if (!combos.length) return null;
   return <section className={styles.presets}>
     <h2>Combos prediseñados</h2>

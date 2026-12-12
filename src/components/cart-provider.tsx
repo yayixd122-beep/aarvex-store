@@ -8,9 +8,17 @@ import { maxQuantity, readCart, resolveCart, resolveGroups, type CartItem } from
 import { localState } from "@/lib/local-state";
 import { priceWeb, resolvePlan } from "@/lib/web-pricing";
 import type { PlanChoice } from "@/lib/web-config";
+import type { StoreData } from "@/lib/store-catalog";
 import { useCartThread } from "./cart-thread";
 
 const storage = localState("aarach-cart-v1", readCart(null), readCart, "aarvex-cart-v1");
+const StoreContext = createContext<StoreData | null>(null);
+
+export function useStoreData() {
+  const store = useContext(StoreContext);
+  if (!store) throw new Error("El catálogo requiere CartProvider.");
+  return store;
+}
 
 const CartContext = createContext<{
   add: (slug: string, planId: string, name?: string, source?: HTMLElement) => boolean;
@@ -28,14 +36,15 @@ export function useCartActions() {
 
 export function useCart() {
   const actions = useCartActions();
+  const { products } = useStoreData();
   const { value, ready } = storage.useValue();
-  const lines = resolveCart(value.items);
-  const groups = resolveGroups(value.groups);
+  const lines = resolveCart(value.items, products);
+  const groups = resolveGroups(value.groups, products);
   const count = lines.reduce((sum, line) => sum + line.quantity, 0) + groups.reduce((sum, group) => sum + group.lines.length, 0);
   return { ...actions, lines, groups, ready, count };
 }
 
-export function CartProvider({ children }: { children: ReactNode }) {
+export function CartProvider({ children, store }: { children: ReactNode; store: StoreData }) {
   const [notice, setNotice] = useState<{ text: string; added: boolean } | null>(null);
   const [additionVersion, setAdditionVersion] = useState(0);
   const reduced = useReducedMotion();
@@ -65,7 +74,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }
 
   function add(slug: string, planId: string, name?: string, source?: HTMLElement) {
-    const line = resolvePlan({ slug, planId });
+    const line = resolvePlan({ slug, planId }, store.products);
     if (!line) return false;
     const label = name ?? line.product.name;
     const quantity = storage.read().value.items.find((item) => item.slug === slug && item.planId === planId)?.quantity ?? 0;
@@ -79,7 +88,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }
 
   function saveGroup(choices: readonly PlanChoice[], { id, name = "Mi red digital", source }: { id?: string; name?: string; source?: HTMLElement } = {}) {
-    const { lines } = priceWeb(choices);
+    const { lines } = priceWeb(choices, undefined, store.products);
     if (!lines.length) return false;
     const cart = storage.read().value;
     if (id && !cart.groups.some((group) => group.id === id)) return false;
@@ -100,7 +109,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <CartContext.Provider value={{ add, update, saveGroup, removeGroup, additionVersion }}>
+    <StoreContext.Provider value={store}><CartContext.Provider value={{ add, update, saveGroup, removeGroup, additionVersion }}>
       {children}
       {thread.effect}
       <div className="toast-position" role="status" aria-live="polite">
@@ -114,6 +123,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
           </motion.div>}
         </AnimatePresence>
       </div>
-    </CartContext.Provider>
+    </CartContext.Provider></StoreContext.Provider>
   );
 }

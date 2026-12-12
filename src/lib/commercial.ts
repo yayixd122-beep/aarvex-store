@@ -4,6 +4,6 @@ export function directCheckoutHref(slug: string, planId: string) {
   return `/finalizar-pedido?${new URLSearchParams({ servicio: slug, plan: planId })}`;
 }
 
-export function whatsappLink(message: string) {
-  return `https://wa.me/${officialWhatsApp}?text=${encodeURIComponent(message)}`;
+export function whatsappLink(message: string, number = officialWhatsApp) {
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }

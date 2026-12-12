@@ -7,24 +7,26 @@ import { duration, soles, categories } from "@/lib/catalog";
 import { localState } from "@/lib/local-state";
 import type { PlanChoice } from "@/lib/web-config";
 import { readChoices, resolvePlan } from "@/lib/web-pricing";
-import { useCart } from "./cart-provider";
+import { useCart, useStoreData } from "./cart-provider";
 
 const limit = 3;
 const comparison = localState<PlanChoice[]>("aarach-compare-v1", [], (value) =>
   readChoices(value).filter((choice, index, choices) =>
-    choices.findIndex((item) => matches(item, choice)) === index && Boolean(resolvePlan(choice))).slice(0, limit));
+    choices.findIndex((item) => matches(item, choice)) === index).slice(0, limit));
 
 function matches(a: PlanChoice, b: PlanChoice) {
   return a.slug === b.slug && a.planId === b.planId;
 }
 
 export function CompareButton({ choice }: { choice: PlanChoice }) {
-  const { value } = comparison.useValue();
+  const { products } = useStoreData();
+  const { value: saved } = comparison.useValue();
+  const value = saved.filter((item) => resolvePlan(item, products));
   const [feedback, setFeedback] = useState("");
   const present = value.some((item) => matches(item, choice));
   return <div className="comparison-actions">
     <button type="button" className="text-link" aria-pressed={present} onClick={() => {
-      const current = comparison.read().value;
+      const current = comparison.read().value.filter((item) => resolvePlan(item, products));
       if (current.some((item) => matches(item, choice))) {
         comparison.save(current.filter((item) => !matches(item, choice)));
         setFeedback("Plan retirado de la comparación.");
@@ -39,14 +41,17 @@ export function CompareButton({ choice }: { choice: PlanChoice }) {
 }
 
 export function ComparisonLink() {
+  const { products } = useStoreData();
   const { value } = comparison.useValue();
-  return <Link className="text-link" href="/comparar"><ArrowLeftRight size={16} /> Comparar planes{value.length > 0 ? ` (${value.length}/3)` : ""}</Link>;
+  const count = value.filter((choice) => resolvePlan(choice, products)).length;
+  return <Link className="text-link" href="/comparar"><ArrowLeftRight size={16} /> Comparar planes{count > 0 ? ` (${count}/3)` : ""}</Link>;
 }
 
 export function ComparisonView() {
   const { value, ready } = comparison.useValue();
   const { add } = useCart();
-  const options = value.flatMap((choice) => resolvePlan(choice) ?? []);
+  const { products } = useStoreData();
+  const options = value.flatMap((choice) => resolvePlan(choice, products) ?? []);
   if (!ready) return <p className="loading-state" role="status">Cargando la comparación…</p>;
   if (!options.length) return <div className="empty-state">
     <ArrowLeftRight size={33} strokeWidth={1.5} aria-hidden="true" />

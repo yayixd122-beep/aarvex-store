@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { WebBuilder, WebPresets } from "@/components/web-builder";
+import { WebBuilder, WebBuilderLoading, WebPresets } from "@/components/web-builder";
 import styles from "@/components/web-builder.module.css";
 import { pageMetadata, siteUrl } from "@/lib/seo";
 import { webTiers } from "@/lib/web-config";
@@ -24,7 +24,7 @@ export default function WebPage() {
         <p>Más conexiones. Más beneficios.</p>
         <p>Cuanto más conectas, menos pagas.</p>
       </header>
-      <Suspense fallback={<p className={styles.message} role="status">Cargando tu red…</p>}><WebBuilder /></Suspense>
+      <Suspense fallback={<WebBuilderLoading />}><WebBuilder /></Suspense>
       <WebPresets />
     </div>
   </div>;

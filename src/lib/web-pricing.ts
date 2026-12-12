@@ -1,4 +1,4 @@
-import { findProduct } from "./catalog";
+import { findProduct, type Product } from "./catalog";
 import { presets, webExclusions, webTiers, type PlanChoice, type WebExclusion } from "./web-config";
 
 export function readChoices(value: unknown): PlanChoice[] {
@@ -7,16 +7,16 @@ export function readChoices(value: unknown): PlanChoice[] {
     item != null && typeof item.slug === "string" && typeof item.planId === "string");
 }
 
-export function resolvePlan({ slug, planId }: PlanChoice) {
-  const product = findProduct(slug);
+export function resolvePlan({ slug, planId }: PlanChoice, catalog?: readonly Product[]) {
+  const product = findProduct(slug, catalog);
   const plan = product?.plans.find((option) => option.id === planId);
   return product?.available && plan ? { slug, planId, product, plan } : undefined;
 }
 
-export function priceWeb(choices: readonly PlanChoice[], exclusions: readonly WebExclusion[] = webExclusions) {
+export function priceWeb(choices: readonly PlanChoice[], exclusions: readonly WebExclusion[] = webExclusions, catalog?: readonly Product[]) {
   const seen = new Set<string>();
   const lines = choices.flatMap((choice) => {
-    const line = resolvePlan(choice);
+    const line = resolvePlan(choice, catalog);
     if (!line || seen.has(line.slug)) return [];
     seen.add(line.slug);
     const eligible = !exclusions.some((item) => item.slug === line.slug && (!item.planId || item.planId === line.planId));
@@ -30,10 +30,10 @@ export function priceWeb(choices: readonly PlanChoice[], exclusions: readonly We
   return { lines, subtotal, eligibleCount: eligible.length, percent, saving, total: subtotal - saving };
 }
 
-export function activePresets() {
+export function activePresets(catalog?: readonly Product[]) {
   return presets.flatMap((preset) => {
     if (!preset.active) return [];
-    const price = priceWeb(preset.choices);
+    const price = priceWeb(preset.choices, undefined, catalog);
     return price.lines.length === preset.choices.length && price.lines.length > 0 ? [{ ...preset, price }] : [];
   });
 }

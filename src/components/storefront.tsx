@@ -21,20 +21,22 @@ export function CategoryLinks() {
   );
 }
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, inCatalog = false }: { product: Product; inCatalog?: boolean }) {
   const firstPlan = product.plans[0];
   const detailHref = `/tienda/${product.slug}`;
   const hasOptions = product.plans.length > 1;
   const action = hasOptions ? "Ver planes" : "Ver servicio";
+  const Heading = inCatalog ? "h2" : "h3";
   return (
     <article className="product-card">
       <div className="card-copy">
         <FavoriteButton product={product} />
         <p className="card-category">{categories[product.category]}</p>
-        <h3><Link href={detailHref}>{product.name}</Link></h3>
+        <Heading className="card-title"><Link href={detailHref}>{product.name}</Link></Heading>
       </div>
       <div className="card-art">
-        <Image src={product.image} alt="" width={308} height={308} sizes="(max-width: 640px) 160px, 240px" />
+        <Image src={product.image} alt="" width={307} height={307}
+          sizes={inCatalog ? "(max-width: 374px) 239px, (max-width: 590px) calc(44vw - 20px), 239px" : "239px"} />
       </div>
       <div className="card-bottom">
         <p>{hasOptions ? "Desde " : ""}{soles(initialPrice(product))}

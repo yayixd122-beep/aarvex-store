@@ -24,15 +24,15 @@ export function readCart(value: unknown): CartData {
   };
 }
 
-export function resolveGroups(groups: readonly WebGroup[]) {
-  return groups.map((group) => ({ ...group, ...priceWeb(group.choices) }));
+export function resolveGroups(groups: readonly WebGroup[], catalog?: readonly Product[]) {
+  return groups.map((group) => ({ ...group, ...priceWeb(group.choices, undefined, catalog) }));
 }
 
 export type ResolvedGroup = ReturnType<typeof resolveGroups>[number];
 
-export function resolveCart(items: readonly CartItem[]): CartLine[] {
+export function resolveCart(items: readonly CartItem[], catalog?: readonly Product[]): CartLine[] {
   return items.flatMap((item) => {
-    const product = findProduct(item.slug);
+    const product = findProduct(item.slug, catalog);
     const plan = product?.plans.find((option) => option.id === item.planId);
     return product?.available && plan ? [{ ...item, product, plan }] : [];
   });

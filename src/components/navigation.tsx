@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Search, ShoppingBag, Menu, X, ArrowUpRight, Heart } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { catalogSearchMaxLength } from "@/lib/catalog";
 import { useCart } from "./cart-provider";
 import { Brand } from "./brand";
 import { useFavorites } from "./favorites";
@@ -24,10 +25,12 @@ export function Navigation() {
   const [panel, setPanel] = useState<"menu" | "search" | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const searchButton = useRef<HTMLButtonElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
   const reduced = useReducedMotion();
 
   useEffect(() => {
     if (!panel) return;
+    if (panel === "search") searchInput.current?.focus();
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
       setPanel(null);
@@ -51,7 +54,8 @@ export function Navigation() {
         </nav>
         <div className="nav-actions">
           <button ref={searchButton} className="icon-button" aria-label={panel === "search" ? "Cerrar buscador" : "Abrir buscador"}
-            aria-expanded={panel === "search"} onClick={() => setPanel(panel === "search" ? null : "search")}>
+            aria-expanded={panel === "search"} aria-controls={panel === "search" ? "nav-search-panel" : undefined}
+            onClick={() => setPanel(panel === "search" ? null : "search")}>
             {panel === "search" ? <X size={19} /> : <Search size={19} />}
           </button>
           <Link className="icon-button bag-link" href="/favoritos" aria-label={`Favoritos, ${favorites.length} servicios`}
@@ -64,14 +68,15 @@ export function Navigation() {
             <span key={additionVersion} aria-hidden="true" className={additionVersion ? "cart-count cart-count-pulse" : "cart-count"}>{count}</span>
           </Link>
           <button ref={menuButton} className="icon-button mobile-toggle" aria-label={panel === "menu" ? "Cerrar menú" : "Abrir menú"}
-            aria-expanded={panel === "menu"} onClick={() => setPanel(panel === "menu" ? null : "menu")}>
+            aria-expanded={panel === "menu"} aria-controls={panel === "menu" ? "nav-menu-panel" : undefined}
+            onClick={() => setPanel(panel === "menu" ? null : "menu")}>
             {panel === "menu" ? <X size={21} /> : <Menu size={21} />}
           </button>
         </div>
       </div>
       <AnimatePresence>
         {panel && (
-          <motion.div key={panel} className={`nav-panel nav-panel-${panel}`}
+          <motion.div key={panel} id={`nav-${panel}-panel`} className={`nav-panel nav-panel-${panel}`}
             initial={reduced ? false : { opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
             exit={reduced ? undefined : { opacity: 0, y: -8 }} transition={{ duration: 0.16 }}>
             {panel === "menu" ? (
@@ -82,7 +87,7 @@ export function Navigation() {
               <form className="shell nav-search" action="/tienda" onSubmit={() => setPanel(null)}>
                 <label className="sr-only" htmlFor="buscar-global">Buscar servicios</label>
                 <Search size={19} aria-hidden="true" />
-                <input id="buscar-global" autoFocus name="q" type="search" placeholder="Buscar un servicio" required />
+                <input ref={searchInput} id="buscar-global" name="q" type="search" maxLength={catalogSearchMaxLength} placeholder="Buscar un servicio" required />
                 <button className="button button-primary" type="submit">Buscar</button>
               </form>
             )}

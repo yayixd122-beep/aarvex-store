@@ -1,3 +1,5 @@
+export const catalogSearchMaxLength = 120;
+
 export const categories = {
   entretenimiento: "Entretenimiento",
   musica: "Música",
@@ -54,8 +56,8 @@ export const products = [
 
 export const featuredSlugs = ["netflix-premium", "canva-pro", "spotify-premium", "gemini-pro", "iptv"];
 
-export function findProduct(slug: string) {
-  return products.find((item) => item.slug === slug);
+export function findProduct(slug: string, catalog: readonly Product[] = products) {
+  return catalog.find((item) => item.slug === slug);
 }
 
 export function initialPrice(product: Product) {

@@ -4,16 +4,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { Heart, ShoppingBag } from "lucide-react";
 import { useState } from "react";
-import { findProduct, products, soles, type Product } from "@/lib/catalog";
+import { soles, type Product } from "@/lib/catalog";
 import { localState } from "@/lib/local-state";
-import { useCart } from "./cart-provider";
+import { useCart, useStoreData } from "./cart-provider";
 import { PlanSelect } from "./plan-select";
 
 const favorites = localState<string[]>("aarach-favorites-v1", [], (value) =>
-  Array.isArray(value) ? [...new Set(value.filter((slug): slug is string => typeof slug === "string" && Boolean(findProduct(slug)?.available)))] : []);
+  Array.isArray(value) ? [...new Set(value.filter((slug): slug is string => typeof slug === "string"))] : []);
 
 export function useFavorites() {
-  return favorites.useValue();
+  const { products } = useStoreData();
+  const { value, ready } = favorites.useValue();
+  return { ready, value: value.filter((slug) => products.some((product) => product.available && product.slug === slug)) };
 }
 
 export function FavoriteButton({ product }: { product: Product }) {
@@ -52,6 +54,7 @@ function FavoriteItem({ product, selected, change }: {
 
 export function FavoritesView() {
   const { value, ready } = useFavorites();
+  const { products } = useStoreData();
   const [selected, setSelected] = useState<Record<string, string | undefined>>({});
   const visible = products.filter((product) => value.includes(product.slug) && product.available);
   if (!ready) return <p className="loading-state" role="status">Cargando tus favoritos…</p>;
@@ -63,8 +66,8 @@ export function FavoritesView() {
   </div>;
 
   const query = new URLSearchParams();
-  visible.forEach(({ slug }) => {
-    if (selected[slug]) query.append("favorito", `${slug}:${selected[slug]}`);
+  visible.forEach(({ slug, plans }) => {
+    if (plans.some(({ id }) => id === selected[slug])) query.append("favorito", `${slug}:${selected[slug]}`);
   });
   return <>
     <div className="favorites-tools">

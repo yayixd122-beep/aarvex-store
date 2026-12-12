@@ -19,7 +19,7 @@ export function pageMetadata(title: string, description: string, path: string, i
       title: `${title} | AARACH`,
       description,
       url,
-      images: [{ url: new URL(image, siteUrl).href, alt: "AARACH" }],
+      images: [{ url: new URL(image, siteUrl).href, alt: image === heroImage ? "Ilustración de AARACH" : `Ilustración de ${title}` }],
     },
   };
 }

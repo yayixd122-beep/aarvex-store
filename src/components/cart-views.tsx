@@ -7,7 +7,7 @@ import { ArrowRight, MessageCircle, Minus, Plus, ShoppingBag, Trash2 } from "luc
 import { useState } from "react";
 import { duration, soles, whatsappLink } from "@/lib/catalog";
 import { maxQuantity, orderMessage, orderTotals, resolveCart, type CartLine, type ResolvedGroup } from "@/lib/cart";
-import { useCart } from "./cart-provider";
+import { useCart, useStoreData } from "./cart-provider";
 
 export function CartLoading() {
   return <p className="loading-state" role="status">Cargando el resumen…</p>;
@@ -99,11 +99,12 @@ export function CartView() {
 
 export function CheckoutView() {
   const { lines, groups, ready } = useCart();
+  const { products, whatsapp } = useStoreData();
   const params = useSearchParams();
   const slug = params.get("servicio");
   const planId = params.get("plan");
   const direct = slug !== null || planId !== null;
-  const items = direct ? resolveCart([{ slug: slug ?? "", planId: planId ?? "", quantity: 1 }]) : lines;
+  const items = direct ? resolveCart([{ slug: slug ?? "", planId: planId ?? "", quantity: 1 }], products) : lines;
   const [preview, setPreview] = useState(false);
   if (!direct && !ready) return <CartLoading />;
   const includedGroups = direct ? [] : groups.filter((group) => group.lines.length);
@@ -121,7 +122,7 @@ export function CheckoutView() {
         <OrderTotals {...orderTotals(items, includedGroups)} />
         <p>Revisa los datos y abre WhatsApp para enviar el pedido a AARACH.</p>
         <p>Importes sujetos a confirmación comercial.</p>
-        <a className="button button-primary" href={whatsappLink(message)} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} /> Abrir WhatsApp</a>
+        <a className="button button-primary" href={whatsappLink(message, whatsapp)} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} /> Abrir WhatsApp</a>
         <button type="button" className="continue-link" aria-expanded={preview} aria-controls="pedido-mensaje" onClick={() => setPreview(!preview)}>{preview ? "Ocultar mensaje" : "Ver mensaje del pedido"}</button>
         <Link className="continue-link" href={direct ? `/tienda/${slug}` : "/carrito"}>{direct ? "Volver al servicio" : "Volver al carrito"}</Link>
       </aside>

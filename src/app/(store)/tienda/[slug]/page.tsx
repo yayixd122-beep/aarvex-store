@@ -5,21 +5,28 @@ import { ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
 import { Carousel } from "@/components/carousel";
 import { ProductConfigurator } from "@/components/product-configurator";
 import { ProductCard } from "@/components/storefront";
-import { categories, findProduct, products, whatsappLink } from "@/lib/catalog";
+import { categories, findProduct, whatsappLink } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/seo";
+import { getStoreData } from "@/lib/store-catalog";
 
-export function generateStaticParams() {
+export const ensureStatic = "navigation";
+
+export async function generateStaticParams() {
+  const { products } = await getStoreData();
+  if (!products.length) return [{ slug: "no-disponible" }];
   return products.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/tienda/[slug]">) {
-  const product = findProduct((await params).slug);
+  const { products } = await getStoreData();
+  const product = findProduct((await params).slug, products);
   if (!product) notFound();
   return pageMetadata(product.name, product.description, `/tienda/${product.slug}`, product.image);
 }
 
 export default async function ProductPage({ params }: PageProps<"/tienda/[slug]">) {
-  const product = findProduct((await params).slug);
+  const { products, whatsapp } = await getStoreData();
+  const product = findProduct((await params).slug, products);
   if (!product) notFound();
   const related = products.filter((item) => item.available && item.category === product.category && item.id !== product.id);
   const alternatives = products.filter((item) => item.available && item.category !== product.category && item.id !== product.id);
@@ -31,12 +38,13 @@ export default async function ProductPage({ params }: PageProps<"/tienda/[slug]"
         <ChevronRight size={14} aria-hidden="true" /><Link href={`/tienda?categoria=${product.category}`}>{categories[product.category]}</Link>
       </nav>
       <div className="product-detail">
-        <div className="detail-art"><Image src={product.image} alt="" width={308} height={308} sizes="(max-width: 640px) 82vw, 430px" preload /></div>
+        <div className="detail-art"><Image src={product.image} alt="" width={307} height={307}
+          sizes="(max-width: 640px) calc(77vw - 28px), (max-width: 1023px) 44vw, 430px" preload /></div>
         <div className="detail-copy">
           <h1>{product.name}</h1>
           <p className="product-description">{product.description}</p>
           <ProductConfigurator product={product} />
-          <a className="text-link detail-support" href={whatsappLink(`Hola, AARACH. Tengo una consulta sobre ${product.name}.`)} target="_blank" rel="noopener noreferrer">
+          <a className="text-link detail-support" href={whatsappLink(`Hola, AARACH. Tengo una consulta sobre ${product.name}.`, whatsapp)} target="_blank" rel="noopener noreferrer">
             <MessageCircle size={17} /> Consultar sobre este servicio
           </a>
         </div>

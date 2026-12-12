@@ -8,6 +8,7 @@ import { RevealSection } from "@/components/reveal";
 import { CategoryLinks, FaqList, ProductCard } from "@/components/storefront";
 import { featuredSlugs, findProduct } from "@/lib/catalog";
 import { heroImage } from "@/lib/seo";
+import { getStoreData } from "@/lib/store-catalog";
 
 const benefits = [
   { icon: ListChecks, title: "Planes y precios claros", text: "Consulta la duración y el importe en soles antes de elegir." },
@@ -15,7 +16,8 @@ const benefits = [
   { icon: CircleHelp, title: "Contacto directo", text: "Resuelve tus dudas sobre servicios, planes y pedidos con AARACH." },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const { products } = await getStoreData();
   return <>
     <section className="hero" aria-labelledby="hero-title">
       <MarginSpiders />
@@ -49,7 +51,7 @@ export default function Home() {
         </div>
         <Carousel label="Servicios destacados">
           {featuredSlugs.map((slug) => {
-            const product = findProduct(slug);
+            const product = findProduct(slug, products);
             return product?.available ? <ProductCard product={product} key={slug} /> : null;
           })}
         </Carousel>
