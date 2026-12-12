@@ -8,6 +8,8 @@
   color: #ed263d;
   --spider-size: 18px;
   --drop-distance: 87px;
+  --walk-distance: 112px;
+  --spider-duration: 16s;
 }
 
 .left { left: 0; }
@@ -18,9 +20,11 @@
 
 .chapter {
   inset-block: 24% auto;
-  height: 100px;
+  height: 126px;
   --spider-size: 15px;
   --drop-distance: 58px;
+  --walk-distance: 85px;
+  --spider-duration: 15s;
 }
 
 .spider {
@@ -40,12 +44,12 @@
 
 .walk {
   top: min(54%, 380px);
-  animation: walk 7.8s ease-in-out both;
+  animation: walk var(--spider-duration) linear both;
 }
 
 .drop {
   top: 0;
-  animation: drop 7.8s ease-in-out both;
+  animation: drop var(--spider-duration) ease-in-out both;
 }
 
 .thread {
@@ -67,11 +71,9 @@
 .drop .legs { animation-duration: 1.35s; }
 .drop .alternate { animation-delay: -1.35s; }
 
-.chapter .walk { top: 68px; }
+.chapter .walk { top: 96px; }
 .chapter:not([data-spider-in-view]) .spider,
 .chapter:not([data-spider-in-view]) .legs { animation: none; }
-
-.chapter .spider { animation-duration: 6.5s; }
 
 @keyframes step {
   from { transform: rotate(-8deg) scaleX(.94); }
@@ -79,19 +81,21 @@
 }
 
 @keyframes walk {
-  0% { transform: translateY(12px) rotate(-5deg); opacity: 0; }
-  8% { opacity: .88; }
-  40% { transform: translate(2px, -11px) rotate(5deg); }
-  65% { transform: translate(-1px, -29px) rotate(-5deg); }
-  83% { opacity: .88; }
-  100% { transform: translateY(-51px) rotate(3deg); opacity: 0; }
+  0% { transform: translateY(6px) rotate(-5deg); opacity: 0; }
+  6% { opacity: .88; }
+  25% { transform: translate(2px, calc(var(--walk-distance) * -.24)) rotate(5deg); }
+  50% { transform: translate(-1px, calc(var(--walk-distance) * -.48)) rotate(-5deg); }
+  75% { transform: translate(2px, calc(var(--walk-distance) * -.76)) rotate(4deg); }
+  91% { opacity: .88; }
+  100% { transform: translateY(calc(0px - var(--walk-distance))) rotate(-3deg); opacity: 0; }
 }
 
 @keyframes drop {
   0% { transform: translateY(-19px); opacity: 0; }
-  13% { opacity: .86; }
-  63% { transform: translateY(var(--drop-distance)); opacity: .86; }
-  80% { transform: translateY(calc(var(--drop-distance) - 6px)); }
+  8% { opacity: .86; }
+  40% { transform: translateY(var(--drop-distance)); }
+  67% { transform: translateY(calc(var(--drop-distance) - 6px)); }
+  88% { transform: translateY(calc(var(--drop-distance) - 2px)); opacity: .86; }
   100% { transform: translateY(calc(var(--drop-distance) - 30px)); opacity: 0; }
 }
 
@@ -99,11 +103,14 @@
   .margin {
     --spider-size: 12px;
     --drop-distance: 43px;
+    --walk-distance: 75px;
   }
   .chapter {
-    height: 81px;
+    height: 94px;
     --spider-size: 11px;
+    --walk-distance: 61px;
   }
+  .chapter .walk { top: 73px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -54,7 +54,7 @@ export default function Home() {
       </div>
     </section>
     <section className={`benefits-chapter ${spiderStyles.chapterSection}`}>
-      <ChapterSpider side="right" motion="drop" desktopOnly />
+      <ChapterSpider side="right" motion="walk" desktopOnly />
       <div className="shell" data-reveal>
         <div className="section-heading"><h2>Compra a tu ritmo.</h2></div>
         <div className="benefits-grid">

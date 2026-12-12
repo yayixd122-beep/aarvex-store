@@ -23,7 +23,8 @@ export function MarginSpiders() {
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const narrowScreen = window.matchMedia("(max-width: 640px)");
-    const hero = margin.current?.parentElement;
+    const layer = margin.current;
+    const hero = layer?.parentElement;
     let heroVisible = true;
     let timer: number;
     let index = 0;
@@ -31,12 +32,14 @@ export function MarginSpiders() {
     function appear() {
       const mobile = narrowScreen.matches;
       const route = routes[index % routes.length];
-      setAppearance(mobile ? { side: index % 2 ? "left" : "right", motion: "drop" } : route);
+      setAppearance(mobile ? { side: index % 2 ? "left" : "right", motion: index % 2 ? "walk" : "drop" } : route);
       index += 1;
-      timer = window.setTimeout(() => {
-        setAppearance(null);
-        timer = window.setTimeout(appear, (mobile ? 25000 : 15000) + Math.random() * 7000);
-      }, 8000);
+    }
+
+    function finishAppearance(event: AnimationEvent) {
+      if (event.target !== layer?.firstElementChild) return;
+      setAppearance(null);
+      timer = window.setTimeout(appear, (narrowScreen.matches ? 25000 : 15000) + Math.random() * 7000);
     }
 
     function schedule() {
@@ -65,12 +68,14 @@ export function MarginSpiders() {
     }
 
     schedule();
+    layer?.addEventListener("animationend", finishAppearance);
     reducedMotion.addEventListener("change", schedule);
     narrowScreen.addEventListener("change", schedule);
     document.addEventListener("visibilitychange", schedule);
     return () => {
       window.clearTimeout(timer);
       observer.disconnect();
+      layer?.removeEventListener("animationend", finishAppearance);
       reducedMotion.removeEventListener("change", schedule);
       narrowScreen.removeEventListener("change", schedule);
       document.removeEventListener("visibilitychange", schedule);
