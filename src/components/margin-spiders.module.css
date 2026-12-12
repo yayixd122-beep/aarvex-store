@@ -1,5 +1,5 @@
 .margin {
-  position: fixed;
+  position: absolute;
   z-index: 2;
   inset-block: calc(var(--nav-height) + 8px) 12px;
   width: max(var(--gutter), calc((100% - var(--shell)) / 2));
@@ -13,6 +13,15 @@
 .left { left: 0; }
 .right { right: 0; }
 .resting { display: none; }
+
+.chapterSection { position: relative; }
+
+.chapter {
+  inset-block: 24% auto;
+  height: 100px;
+  --spider-size: 15px;
+  --drop-distance: 58px;
+}
 
 .spider {
   position: absolute;
@@ -58,6 +67,12 @@
 .drop .legs { animation-duration: 1.35s; }
 .drop .alternate { animation-delay: -1.35s; }
 
+.chapter .walk { top: 68px; }
+.chapter:not([data-spider-in-view]) .spider,
+.chapter:not([data-spider-in-view]) .legs { animation: none; }
+
+.chapter .spider { animation-duration: 6.5s; }
+
 @keyframes step {
   from { transform: rotate(-8deg) scaleX(.94); }
   to { transform: rotate(8deg) scaleX(1.03); }
@@ -85,11 +100,20 @@
     --spider-size: 12px;
     --drop-distance: 43px;
   }
+  .chapter {
+    height: 81px;
+    --spider-size: 11px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .margin { display: none; }
-  .resting { display: block; }
-  .resting .spider { top: var(--drop-distance); opacity: .88; }
-  .resting .legs { animation: none; }
+  .resting, .chapter { display: block; }
+  .resting .spider, .chapter .spider { top: var(--drop-distance); opacity: .82; }
+  .chapter .drop .thread { opacity: .22; }
+  .resting .legs, .chapter .spider, .chapter .legs { animation: none; }
+}
+
+@media (max-width: 640px) {
+  .desktopOnly { display: none; }
 }

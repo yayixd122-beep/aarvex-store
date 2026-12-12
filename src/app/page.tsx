@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronRight, CircleHelp, ListChecks, MessageCircle } from "lucide-react";
 import { Carousel } from "@/components/carousel";
-import { MarginSpiders } from "@/components/margin-spiders";
+import { ChapterSpider, MarginSpiders } from "@/components/margin-spiders";
+import spiderStyles from "@/components/margin-spiders.module.css";
 import { CategoryLinks, FaqList, ProductCard } from "@/components/storefront";
 import { featuredSlugs, findProduct } from "@/lib/catalog";
 
@@ -14,8 +15,8 @@ const benefits = [
 
 export default function Home() {
   return <>
-    <MarginSpiders />
     <section className="hero" aria-labelledby="hero-title">
+      <MarginSpiders />
       <Image className="hero-art" src="/media/hero.webp" alt="" width={1600} height={899} sizes="100vw" preload />
       <div className="hero-copy shell">
         <p className="hero-label">AARACH</p>
@@ -27,7 +28,8 @@ export default function Home() {
         </div>
       </div>
     </section>
-    <section id="categorias" className="category-chapter">
+    <section id="categorias" className={`category-chapter ${spiderStyles.chapterSection}`}>
+      <ChapterSpider side="right" motion="drop" desktopOnly />
       <div className="shell" data-reveal>
         <div className="section-heading">
           <h2>Explora por categoría.</h2>
@@ -36,7 +38,8 @@ export default function Home() {
         <CategoryLinks />
       </div>
     </section>
-    <section className="featured-chapter">
+    <section className={`featured-chapter ${spiderStyles.chapterSection}`}>
+      <ChapterSpider side="left" motion="walk" />
       <div className="shell" data-reveal>
         <div className="section-heading section-heading-row">
           <div><h2>Servicios destacados.</h2><p>Conoce los planes y elige a tu ritmo.</p></div>
@@ -50,7 +53,8 @@ export default function Home() {
         </Carousel>
       </div>
     </section>
-    <section className="benefits-chapter">
+    <section className={`benefits-chapter ${spiderStyles.chapterSection}`}>
+      <ChapterSpider side="right" motion="drop" desktopOnly />
       <div className="shell" data-reveal>
         <div className="section-heading"><h2>Compra a tu ritmo.</h2></div>
         <div className="benefits-grid">
@@ -60,7 +64,8 @@ export default function Home() {
         </div>
       </div>
     </section>
-    <section className="faq-chapter">
+    <section className={`faq-chapter ${spiderStyles.chapterSection}`}>
+      <ChapterSpider side="left" motion="walk" desktopOnly />
       <div className="shell faq-layout" data-reveal>
         <div className="section-heading">
           <h2>Preguntas frecuentes.</h2>
@@ -69,7 +74,8 @@ export default function Home() {
         <FaqList compact />
       </div>
     </section>
-    <section className="closing-chapter">
+    <section className={`closing-chapter ${spiderStyles.chapterSection}`}>
+      <ChapterSpider side="right" motion="drop" />
       <div className="shell" data-reveal>
         <h2>Encuentra tu próximo plan.</h2>
         <Link className="button button-blue" href="/tienda">Ir a la tienda <ArrowRight size={17} /></Link>

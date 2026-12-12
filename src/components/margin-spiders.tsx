@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import styles from "./margin-spiders.module.css";
 
 const routes = [
@@ -17,11 +17,14 @@ type Appearance = {
 
 export function MarginSpiders() {
   const [appearance, setAppearance] = useState<Appearance | null>(null);
+  const margin = useRef<HTMLDivElement>(null);
   const drawing = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const narrowScreen = window.matchMedia("(max-width: 640px)");
+    const hero = margin.current?.parentElement;
+    let heroVisible = true;
     let timer: number;
     let index = 0;
 
@@ -39,9 +42,26 @@ export function MarginSpiders() {
     function schedule() {
       window.clearTimeout(timer);
       setAppearance(null);
-      if (!reducedMotion.matches && !document.hidden) {
+      if (heroVisible && !reducedMotion.matches && !document.hidden) {
         timer = window.setTimeout(appear, 550);
       }
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === hero) {
+          if (heroVisible !== entry.isIntersecting) {
+            heroVisible = entry.isIntersecting;
+            schedule();
+          }
+        } else {
+          entry.target.toggleAttribute("data-spider-in-view", entry.isIntersecting);
+        }
+      }
+    }, { rootMargin: "-64px 0px -12% 0px", threshold: 0.15 });
+    if (hero) {
+      observer.observe(hero);
+      hero.closest("main")?.querySelectorAll("[data-chapter-spider]").forEach((element) => observer.observe(element));
     }
 
     schedule();
@@ -50,6 +70,7 @@ export function MarginSpiders() {
     document.addEventListener("visibilitychange", schedule);
     return () => {
       window.clearTimeout(timer);
+      observer.disconnect();
       reducedMotion.removeEventListener("change", schedule);
       narrowScreen.removeEventListener("change", schedule);
       document.removeEventListener("visibilitychange", schedule);
@@ -92,19 +113,36 @@ export function MarginSpiders() {
   const side = appearance?.side ?? "right";
 
   return (
-    <div data-margin-spider={appearance?.motion ?? "resting"}
+    <div ref={margin} data-margin-spider={appearance?.motion ?? "resting"}
       className={`${styles.margin} ${styles[side]}${appearance ? "" : ` ${styles.resting}`}`} aria-hidden="true">
       <div key={appearance?.motion ?? "resting"} className={`${styles.spider}${appearance ? ` ${styles[appearance.motion]}` : ""}`}>
         {appearance?.motion === "drop" && <span className={styles.thread} />}
-        <svg ref={drawing} viewBox="0 0 24 24" focusable="false" className={styles.drawing}>
-          <g fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-            <path className={styles.legs} d="M10 9 6 6 4 3 M9 13 4 13 2 15 M14 11 19 9 22 9 M14 15 18 18 20 22" />
-            <path className={`${styles.legs} ${styles.alternate}`} d="M14 9 18 6 20 3 M15 13 20 13 22 15 M10 11 5 9 2 9 M10 15 6 18 4 22" />
-          </g>
-          <circle cx="12" cy="8.5" r="2.1" fill="currentColor" />
-          <ellipse cx="12" cy="13.7" rx="3.35" ry="4.4" fill="currentColor" />
-        </svg>
+        <SpiderDrawing drawing={drawing} />
       </div>
     </div>
+  );
+}
+
+export function ChapterSpider({ side, motion, desktopOnly = false }: Appearance & { desktopOnly?: boolean }) {
+  return (
+    <div data-chapter-spider={motion} className={`${styles.margin} ${styles.chapter} ${styles[side]}${desktopOnly ? ` ${styles.desktopOnly}` : ""}`} aria-hidden="true">
+      <div className={`${styles.spider} ${styles[motion]}`}>
+        {motion === "drop" && <span className={styles.thread} />}
+        <SpiderDrawing />
+      </div>
+    </div>
+  );
+}
+
+function SpiderDrawing({ drawing }: { drawing?: Ref<SVGSVGElement> }) {
+  return (
+    <svg ref={drawing} viewBox="0 0 24 24" focusable="false" className={styles.drawing}>
+      <g fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+        <path className={styles.legs} d="M10 9 6 6 4 3 M9 13 4 13 2 15 M14 11 19 9 22 9 M14 15 18 18 20 22" />
+        <path className={`${styles.legs} ${styles.alternate}`} d="M14 9 18 6 20 3 M15 13 20 13 22 15 M10 11 5 9 2 9 M10 15 6 18 4 22" />
+      </g>
+      <circle cx="12" cy="8.5" r="2.1" fill="currentColor" />
+      <ellipse cx="12" cy="13.7" rx="3.35" ry="4.4" fill="currentColor" />
+    </svg>
   );
 }
