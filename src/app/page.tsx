@@ -1,69 +1,77 @@
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, ChevronRight, CircleHelp, ListChecks, MessageCircle } from "lucide-react";
+import { Carousel } from "@/components/carousel";
+import { CategoryLinks, FaqList, ProductCard } from "@/components/storefront";
+import { featuredSlugs, findProduct } from "@/lib/catalog";
+
+const benefits = [
+  { icon: ListChecks, title: "Planes y precios claros", text: "Consulta la duración y el importe en soles antes de elegir." },
+  { icon: MessageCircle, title: "Pedidos por WhatsApp", text: "Revisa el resumen del carrito y envíalo en un solo mensaje." },
+  { icon: CircleHelp, title: "Contacto directo", text: "Resuelve tus dudas sobre servicios, planes y pedidos con AARVEX." },
+];
 
 export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+  return <>
+    <section className="hero" aria-labelledby="hero-title">
+      <Image className="hero-art" src="/media/hero.webp" alt="" width={1600} height={899} sizes="100vw" preload />
+      <div className="hero-copy shell">
+        <p className="hero-label">AARVEX</p>
+        <h1 id="hero-title">Tu mundo digital.<br /><span>Sin límites.</span></h1>
+        <p className="hero-description">Entretenimiento, creatividad y productividad.<br className="desktop-break" /> Tus servicios digitales en un solo lugar.</p>
+        <div className="hero-actions">
+          <Link className="button button-blue" href="/tienda">Explorar la tienda <ArrowRight size={17} /></Link>
+          <Link className="hero-link" href="#categorias">Ver categorías <ChevronRight size={16} /></Link>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </div>
+    </section>
+    <section id="categorias" className="category-chapter">
+      <div className="shell" data-reveal>
+        <div className="section-heading">
+          <h2>Explora por categoría.</h2>
+          <p>Todo lo que ves, escuchas y creas.</p>
         </div>
-      </main>
-    </div>
-  );
+        <CategoryLinks />
+      </div>
+    </section>
+    <section className="featured-chapter">
+      <div className="shell" data-reveal>
+        <div className="section-heading section-heading-row">
+          <div><h2>Servicios destacados.</h2><p>Conoce los planes y elige a tu ritmo.</p></div>
+          <Link className="text-link" href="/tienda">Ver toda la tienda <ChevronRight size={17} /></Link>
+        </div>
+        <Carousel label="Servicios destacados">
+          {featuredSlugs.map((slug) => {
+            const product = findProduct(slug);
+            return product?.available ? <ProductCard product={product} key={slug} /> : null;
+          })}
+        </Carousel>
+      </div>
+    </section>
+    <section className="benefits-chapter">
+      <div className="shell" data-reveal>
+        <div className="section-heading"><h2>Compra a tu ritmo.</h2></div>
+        <div className="benefits-grid">
+          {benefits.map(({ icon: Icon, title, text }) => <article key={title}>
+            <Icon size={26} strokeWidth={1.6} aria-hidden="true" /><h3>{title}</h3><p>{text}</p>
+          </article>)}
+        </div>
+      </div>
+    </section>
+    <section className="faq-chapter">
+      <div className="shell faq-layout" data-reveal>
+        <div className="section-heading">
+          <h2>Preguntas frecuentes.</h2>
+          <Link className="text-link" href="/preguntas-frecuentes">Ver todas las preguntas <ChevronRight size={17} /></Link>
+        </div>
+        <FaqList compact />
+      </div>
+    </section>
+    <section className="closing-chapter">
+      <div className="shell" data-reveal>
+        <h2>Encuentra tu próximo plan.</h2>
+        <Link className="button button-blue" href="/tienda">Ir a la tienda <ArrowRight size={17} /></Link>
+      </div>
+    </section>
+  </>;
 }

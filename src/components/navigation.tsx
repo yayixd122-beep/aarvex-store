@@ -1,0 +1,90 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Search, ShoppingBag, Menu, X, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useCart } from "./cart-provider";
+
+const links = [
+  ["Inicio", "/"],
+  ["Tienda", "/tienda"],
+  ["Categorías", "/#categorias"],
+  ["Preguntas frecuentes", "/preguntas-frecuentes"],
+  ["Soporte", "/soporte"],
+];
+
+export function Brand() {
+  return <Link href="/" className="brand" aria-label="AARVEX, inicio"><span className="brand-mark" aria-hidden="true" />AARVEX</Link>;
+}
+
+export function Navigation() {
+  const pathname = usePathname();
+  const { count } = useCart();
+  const [panel, setPanel] = useState<"menu" | "search" | null>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const searchButton = useRef<HTMLButtonElement>(null);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (!panel) return;
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setPanel(null);
+      (panel === "menu" ? menuButton : searchButton).current?.focus();
+    }
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [panel]);
+
+  function isCurrent(href: string) {
+    return href === pathname || (href === "/tienda" && pathname.startsWith("/tienda/"));
+  }
+
+  return (
+    <header className="site-header">
+      <a className="skip-link" href="#contenido">Saltar al contenido</a>
+      <div className="shell nav-row">
+        <Brand />
+        <nav className="desktop-nav" aria-label="Principal">
+          {links.map(([label, href]) => <Link key={href} href={href} aria-current={isCurrent(href) ? "page" : undefined} onClick={() => setPanel(null)}>{label}</Link>)}
+        </nav>
+        <div className="nav-actions">
+          <button ref={searchButton} className="icon-button" aria-label={panel === "search" ? "Cerrar buscador" : "Abrir buscador"}
+            aria-expanded={panel === "search"} onClick={() => setPanel(panel === "search" ? null : "search")}>
+            {panel === "search" ? <X size={19} /> : <Search size={19} />}
+          </button>
+          <Link className="icon-button bag-link" href="/carrito" aria-label={`Carrito, ${count} unidades`} onClick={() => setPanel(null)}>
+            <ShoppingBag size={19} /><span aria-hidden="true" className="cart-count">{count}</span>
+          </Link>
+          <button ref={menuButton} className="icon-button mobile-toggle" aria-label={panel === "menu" ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={panel === "menu"} onClick={() => setPanel(panel === "menu" ? null : "menu")}>
+            {panel === "menu" ? <X size={21} /> : <Menu size={21} />}
+          </button>
+        </div>
+      </div>
+      <AnimatePresence>
+        {panel && (
+          <motion.div key={panel} className={`nav-panel nav-panel-${panel}`}
+            initial={reduced ? false : { opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
+            exit={reduced ? undefined : { opacity: 0, y: -8 }} transition={{ duration: 0.16 }}>
+            {panel === "menu" ? (
+              <nav className="shell mobile-menu" aria-label="Principal móvil">
+                {links.map(([label, href]) => <Link key={href} href={href} aria-current={isCurrent(href) ? "page" : undefined} onClick={() => setPanel(null)}>{label}<ArrowUpRight size={16} /></Link>)}
+              </nav>
+            ) : (
+              <form className="shell nav-search" action="/tienda" onSubmit={() => setPanel(null)}>
+                <label className="sr-only" htmlFor="buscar-global">Buscar servicios</label>
+                <Search size={19} aria-hidden="true" />
+                <input id="buscar-global" autoFocus name="q" type="search" placeholder="Buscar un servicio" required />
+                <button className="button button-blue" type="submit">Buscar</button>
+              </form>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
+
